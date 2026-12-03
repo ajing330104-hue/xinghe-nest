@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">星河小窝</string>
+    <string name="a11y_service_label">星河小窝 · 手机操控助手</string>
+    <string name="a11y_service_desc">开启后，星河小窝里的 AI 可以通过插件读取屏幕元素并帮你点击、滑动和输入文字。</string>
+</resources>
