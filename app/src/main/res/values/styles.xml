@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.XingheNest" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#FCE4EC</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
