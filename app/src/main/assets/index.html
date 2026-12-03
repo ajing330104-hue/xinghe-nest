@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>星屿 · StarIsle</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg-base: #FBF7FF;
+    --bg-mesh: radial-gradient(circle at 12% 18%, rgba(255, 198, 224, 0.72) 0%, transparent 48%),
+               radial-gradient(circle at 86% 14%, rgba(169, 214, 255, 0.72) 0%, transparent 46%),
+               radial-gradient(circle at 75% 84%, rgba(220, 200, 255, 0.65) 0%, transparent 50%),
+               radial-gradient(circle at 18% 85%, rgba(255, 224, 198, 0.52) 0%, transparent 45%),
+               linear-gradient(145deg, #FFF5F9 0%, #F3EEFF 52%, #EAF4FF 100%);
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.9);
+    --border: rgba(255, 255, 255, 0.92);
+    --ink: #261E42;
+    --muted: #6E6292;
+    --accent-1: #F48FB1;
+    --accent-2: #81B6FF;
+    --accent-grad: linear-gradient(135deg, #F48FB1, #81B6FF);
+    --user-bubble-bg: linear-gradient(135deg, #F48FB1, #81B6FF);
+    --user-bubble-ink: #FFFFFF;
+    --ai-bubble-bg: rgba(255, 255, 255, 0.9);
+    --ai-bubble-ink: #261E42;
+    --ai-bubble-border: rgba(255, 255, 255, 0.96);
+    --bubble-radius: 20px;
+    --shadow: 0 12px 32px rgba(108, 90, 158, 0.13);
+  }
+
+  /* Theme Presets */
+  body[data-theme="aurora"] {
+    --bg-base: #131129;
+    --bg-mesh: radial-gradient(circle at 15% 20%, rgba(167, 139, 250, 0.35) 0%, transparent 48%),
+               radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.32) 0%, transparent 46%),
+               radial-gradient(circle at 60% 85%, rgba(244, 114, 182, 0.28) 0%, transparent 52%),
+               linear-gradient(155deg, #131129 0%, #1D1B42 55%, #162447 100%);
+    --glass: rgba(30, 27, 64, 0.76);
+    --glass-strong: rgba(36, 33, 78, 0.92);
+    --border: rgba(255, 255, 255, 0.14);
+    --ink: #F3EFFF;
+    --muted: #B6AED6;
+    --accent-grad: linear-gradient(135deg, #A78BFA, #38BDF8);
+    --user-bubble-bg: linear-gradient(135deg, #8B5CF6, #38BDF8);
+    --ai-bubble-bg: rgba(42, 39, 86, 0.88);
+    --ai-bubble-ink: #F3EFFF;
+    --ai-bubble-border: rgba(255, 255, 255, 0.14);
+  }
+  body[data-theme="berry"] {
+    --bg-mesh: radial-gradient(circle at 20% 20%, rgba(255, 182, 208, 0.78) 0%, transparent 50%),
+               radial-gradient(circle at 85% 80%, rgba(255, 224, 234, 0.85) 0%, transparent 52%),
+               linear-gradient(145deg, #FFF0F5 0%, #FFE4EE 100%);
+    --accent-grad: linear-gradient(135deg, #FB7185, #F472B6);
+    --user-bubble-bg: linear-gradient(135deg, #FB7185, #F472B6);
+  }
+  body[data-theme="sky"] {
+    --bg-mesh: radial-gradient(circle at 18% 18%, rgba(186, 230, 253, 0.85) 0%, transparent 50%),
+               radial-gradient(circle at 82% 82%, rgba(224, 242, 254, 0.9) 0%, transparent 52%),
+               linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 100%);
+    --accent-grad: linear-gradient(135deg, #60A5FA, #38BDF8);
+    --user-bubble-bg: linear-gradient(135deg, #60A5FA, #38BDF8);
+  }
+  body[data-theme="matcha"] {
+    --bg-mesh: radial-gradient(circle at 18% 18%, rgba(167, 243, 208, 0.65) 0%, transparent 50%),
+               radial-gradient(circle at 85% 80%, rgba(254, 240, 138, 0.5) 0%, transparent 52%),
+               linear-gradient(145deg, #F2FBF7 0%, #E6F7EF 100%);
+    --accent-grad: linear-gradient(135deg, #34D399, #60A5FA);
+    --user-bubble-bg: linear-gradient(135deg, #34D399, #38BDF8);
+  }
+  body[data-theme="midnight"] {
+    --bg-base: #0E0F1A;
+    --bg-mesh: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.25) 0%, transparent 48%),
+               radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.22) 0%, transparent 50%),
+               linear-gradient(160deg, #0E0F1A 0%, #16182B 100%);
+    --glass: rgba(24, 26, 46, 0.82);
+    --glass-strong: rgba(30, 33, 56, 0.94);
+    --border: rgba(255, 255, 255, 0.12);
+    --ink: #F1F5F9;
+    --muted: #94A3B8;
+    --accent-grad: linear-gradient(135deg, #EC4899, #6366F1);
+    --user-bubble-bg: linear-gradient(135deg, #EC4899, #6366F1);
+    --ai-bubble-bg: rgba(34, 37, 64, 0.92);
+    --ai-bubble-ink: #F1F5F9;
+    --ai-bubble-border: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Bubble Style Variants */
+  body[data-bubble="glass"] {
+    --ai-bubble-bg: rgba(255, 255, 255, 0.56);
+    --user-bubble-bg: rgba(244, 143, 177, 0.65);
+    --bubble-radius: 22px;
+  }
+  body[data-bubble="cream"] {
+    --ai-bubble-bg: #FFF9F0;
+    --ai-bubble-ink: #4A353B;
+    --ai-bubble-border: #FDE2E4;
+    --user-bubble-bg: linear-gradient(135deg, #F9A8D4, #FDBA74);
+    --bubble-radius: 24px;
+  }
+  body[data-bubble="starlight"] {
+    --ai-bubble-bg: rgba(45, 36, 82, 0.88);
+    --ai-bubble-ink: #F5F3FF;
+    --ai-bubble-border: rgba(196, 181, 253, 0.45);
+    --user-bubble-bg: linear-gradient(135deg, #A78BFA, #F472B6);
+    --bubble-radius: 18px;
+  }
+  body[data-bubble="minimal"] {
+    --ai-bubble-bg: rgba(255, 255, 255, 0.96);
+    --ai-bubble-ink: #1E293B;
+    --user-bubble-bg: #2D264B;
+    --bubble-radius: 14px;
+  }
+
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: var(--app-h, 100dvh);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-base);
+    background-image: var(--bg-mesh);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* Custom Wallpaper Layer */
+  .wallpaper-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background-size: cover; background-position: center;
+    pointer-events: none; transition: opacity 0.25s ease, filter 0.25s ease;
+  }
+  .wallpaper-scrim {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  body[data-theme="aurora"] .wallpaper-scrim,
+  body[data-theme="midnight"] .wallpaper-scrim { background: rgba(10, 10, 26, 0.38); }
+
+  .app { position: relative; display: flex; width: 100%; height: var(--app-h, 100dvh); overflow: hidden; }
+
+  /* Slide-Over Sidebar (Collapsed by default on all screens for full-screen chat!) */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 296px; max-width: 84vw;
+    background: var(--glass-strong);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border-right: 1px solid var(--border);
+    box-shadow: 14px 0 40px rgba(30, 20, 60, 0.18);
+    display: flex; flex-direction: column;
+    transform: translateX(-102%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(18, 14, 38, 0.32);
+    z-index: 35;
+  }
+  .backdrop.show { display: block; }
+
+  .sb-head {
+    padding: 16px 14px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
+  .sb-nav {
+    padding: 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    border-bottom: 1px dashed rgba(167, 139, 250, 0.3);
+  }
+  .sb-nav-btn {
+    border: 1px solid var(--border); background: var(--glass); color: var(--ink);
+    border-radius: 14px; padding: 9px 10px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .sb-nav-btn:hover { background: var(--glass-strong); transform: translateY(-1px); }
+  .sb-nav-btn.full { grid-column: 1 / -1; }
+
+  .sb-section-lbl {
+    padding: 10px 14px 4px; font-size: 11px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .chat-list {
+    flex: 1; overflow-y: auto; padding: 4px 10px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .chat-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 14px; cursor: pointer;
+    background: var(--glass); border: 1px solid transparent; transition: all 0.15s ease;
+  }
+  .chat-item.active {
+    border-color: var(--accent-1);
+    box-shadow: 0 4px 14px rgba(244, 143, 177, 0.22);
+  }
+  .ci-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ci-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ci-del { border: none; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+  .ci-del:hover { color: #E11D48; background: rgba(255,255,255,0.2); }
+  .sb-foot { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+  /* Buttons */
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--glass-strong); color: var(--ink);
+    border-radius: 13px; padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 3px 10px rgba(80, 60, 140, 0.08);
+    transition: transform 0.12s ease, opacity 0.12s ease; white-space: nowrap;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.primary { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; box-shadow: 0 5px 16px rgba(244, 143, 177, 0.35); }
+  .icon-btn.danger { background: rgba(255, 228, 232, 0.92); color: #E11D48; border-color: #FECDD3; }
+  .icon-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 11px; }
+  .icon-btn.round { width: 36px; height: 36px; padding: 0; border-radius: 999px; }
+
+  /* Main Full-Screen Container */
+  .main { flex: 1; min-width: 0; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .view-panel { display: none; flex: 1; min-height: 0; width: 100%; flex-direction: column; overflow: hidden; }
+  .view-panel.active { display: flex; }
+
+  /* Sleek Chat Topbar */
+  .topbar {
+    padding: 10px 14px;
+    background: var(--glass);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0;
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar-circle {
+    width: 38px; height: 38px; border-radius: 999px;
+    background: var(--accent-grad); color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0; border: 2px solid #FFFFFF;
+    overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tb-info { min-width: 0; }
+  .tb-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-status { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* Subview Fullscreen Header */
+  .sub-header {
+    padding: 10px 14px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .sub-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+  /* Messages Area */
+  .messages {
+    flex: 1; overflow-y: auto; padding: 18px 16px 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .empty-state {
+    margin: auto; max-width: 440px; text-align: center;
+    background: var(--glass-strong); backdrop-filter: blur(16px);
+    border: 1.5px solid var(--border); border-radius: 26px; padding: 26px 22px; box-shadow: var(--shadow);
+  }
+  .msg-row { display: flex; gap: 10px; max-width: 860px; width: 100%; margin: 0 auto; align-items: flex-start; }
+  .msg-row.user { flex-direction: row-reverse; }
+  .msg-av {
+    width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    background: var(--glass-strong); border: 2px solid #FFFFFF;
+    box-shadow: 0 3px 10px rgba(80, 60, 140, 0.14); overflow: hidden;
+  }
+  .msg-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .msg-col { max-width: 78%; min-width: 60px; display: flex; flex-direction: column; gap: 5px; }
+  .msg-row.user .msg-col { align-items: flex-end; }
+  .think-box {
+    background: var(--glass); border: 1px dashed rgba(129, 182, 255, 0.7);
+    border-radius: 14px; padding: 7px 12px; font-size: 12px; color: var(--muted); max-width: 100%;
+  }
+  .think-box summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .think-txt { margin-top: 5px; white-space: pre-wrap; line-height: 1.55; }
+  .tool-log {
+    background: var(--glass); border: 1px solid rgba(244, 143, 177, 0.45);
+    border-radius: 12px; padding: 6px 10px; font-size: 11.5px; color: var(--muted);
+  }
+  .tool-log summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .bubble {
+    padding: 12px 16px; border-radius: var(--bubble-radius); font-size: 14.5px; line-height: 1.68;
+    word-break: break-word; box-shadow: 0 6px 18px rgba(80, 60, 140, 0.1);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .msg-row.ai .bubble {
+    background: var(--ai-bubble-bg); color: var(--ai-bubble-ink);
+    border: 1px solid var(--ai-bubble-border); border-top-left-radius: 6px;
+  }
+  .msg-row.user .bubble {
+    background: var(--user-bubble-bg); color: var(--user-bubble-ink);
+    border-top-right-radius: 6px; white-space: pre-wrap;
+  }
+  .bubble pre {
+    background: rgba(20, 18, 42, 0.88); color: #F8FAFC;
+    padding: 10px 12px; border-radius: 12px; overflow-x: auto; font-size: 12.5px; margin: 8px 0;
+  }
+  .bubble code {
+    background: rgba(167, 139, 250, 0.18); padding: 1px 5px; border-radius: 6px; font-size: 13px;
+  }
+  .bubble pre code { background: transparent; padding: 0; }
+  .bubble p { margin: 0 0 6px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  .voice-bar {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 18px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(244, 143, 177, 0.22), rgba(129, 182, 255, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: var(--ink); font-size: 13px; font-weight: 700; min-width: 150px;
+    box-shadow: 0 4px 12px rgba(80, 60, 140, 0.08);
+  }
+  .voice-bar.playing {
+    background: var(--accent-grad); color: #FFFFFF; border-color: transparent;
+  }
+  .voice-waves { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+  .voice-waves span {
+    width: 3px; height: 6px; border-radius: 2px; background: currentColor; opacity: 0.85;
+  }
+  .voice-waves span:nth-child(2) { height: 13px; }
+  .voice-waves span:nth-child(3) { height: 9px; }
+  .voice-waves span:nth-child(4) { height: 15px; }
+  .voice-bar.playing .voice-waves span { animation: waveBounce 0.6s infinite alternate ease-in-out; }
+  @keyframes waveBounce { from { transform: scaleY(0.5); } to { transform: scaleY(1.25); } }
+
+  .msg-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .msg-act { border: none; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; padding: 0 2px; }
+  .msg-act:hover { color: var(--accent-1); }
+
+  /* Composer */
+  .composer-wrap {
+    padding: 8px 14px 14px;
+    background: var(--glass);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border); flex-shrink: 0;
+  }
+  .composer-tools {
+    max-width: 860px; margin: 0 auto 7px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .composer {
+    max-width: 860px; margin: 0 auto;
+    display: flex; align-items: flex-end; gap: 8px;
+    background: var(--glass-strong); border: 1.5px solid var(--border);
+    border-radius: 24px; padding: 8px 10px 8px 16px;
+    box-shadow: 0 6px 20px rgba(80, 60, 140, 0.08);
+  }
+  .composer textarea {
+    flex: 1; border: none; outline: none; resize: none; background: transparent;
+    font-size: 14.5px; line-height: 1.5; max-height: 120px; min-height: 22px;
+    color: var(--ink); font-family: inherit;
+  }
+  .send-btn {
+    border: none; border-radius: 999px; padding: 8px 18px;
+    background: var(--accent-grad); color: #FFFFFF;
+    font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(244, 143, 177, 0.35);
+  }
+  .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Full-Screen Galaxy Star Map */
+  .galaxy-wrap { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; background: #1B1438; }
+  .galaxy-bar {
+    position: relative; z-index: 5; padding: 8px 12px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    background: rgba(24, 18, 52, 0.65); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+  }
+  .galaxy-search {
+    flex: 1; min-width: 140px; max-width: 240px;
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 999px;
+    background: rgba(255,255,255,0.14); color: #FFFFFF; padding: 6px 14px; font-size: 12.5px; outline: none;
+  }
+  .galaxy-search::placeholder { color: rgba(255,255,255,0.68); }
+  .galaxy-pills {
+    position: relative; z-index: 5; padding: 6px 12px; display: flex; gap: 6px; overflow-x: auto;
+    background: rgba(20, 15, 44, 0.45);
+  }
+  .galaxy-pills::-webkit-scrollbar { display: none; }
+  .g-pill {
+    border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12);
+    color: #F3E8FF; border-radius: 999px; padding: 4px 12px; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+  }
+  .g-pill.active { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; font-weight: 700; }
+  .galaxy-canvas-box { flex: 1; position: relative; overflow: hidden; }
+  #galaxyCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #galaxyCanvas.moving-star { cursor: crosshair; }
+  .galaxy-zoom { position: absolute; right: 16px; bottom: 16px; z-index: 6; display: flex; flex-direction: column; gap: 6px; }
+  .gz-btn {
+    width: 38px; height: 38px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.32);
+    background: rgba(28, 22, 62, 0.72); color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  .galaxy-hint {
+    position: absolute; left: 14px; bottom: 16px; z-index: 6; max-width: calc(100% - 76px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(24, 18, 52, 0.65); backdrop-filter: blur(8px); color: #FDE68A;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 5px 12px; font-size: 11px; pointer-events: none;
+  }
+
+  /* Subviews */
+  .scroll-pane { flex: 1; overflow-y: auto; padding: 16px; }
+  .pane-inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .glass-card {
+    background: var(--glass-strong); backdrop-filter: blur(16px);
+    border: 1.5px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-title { font-size: 16px; font-weight: 800; }
+  .plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .plugin-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .switch {
+    position: relative; width: 44px; height: 24px; border-radius: 999px;
+    background: #CBD5E1; border: none; cursor: pointer; transition: background 0.18s ease; flex-shrink: 0;
+  }
+  .switch.on { background: var(--accent-grad); }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+    border-radius: 999px; background: #FFFFFF; transition: transform 0.18s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+  }
+  .switch.on::after { transform: translateX(20px); }
+
+  /* Theme & Bubble Cards */
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .theme-opt {
+    border: 2px solid var(--border); border-radius: 16px; padding: 10px; cursor: pointer;
+    background: var(--glass); text-align: center; font-size: 13px; font-weight: 700; transition: all 0.15s ease;
+  }
+  .theme-opt.active { border-color: var(--accent-1); box-shadow: 0 6px 16px rgba(244, 143, 177, 0.25); transform: translateY(-2px); }
+  .theme-swatch { height: 34px; border-radius: 10px; margin-bottom: 7px; border: 1px solid rgba(255,255,255,0.6); }
+
+  /* Lined Paper Diary */
+  .diary-paper {
+    background-color: #FFFDF7; color: #3B2D5E;
+    background-image:
+      linear-gradient(90deg, transparent 42px, rgba(244, 143, 177, 0.45) 42px, rgba(244, 143, 177, 0.45) 44px, transparent 44px),
+      repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(144, 202, 249, 0.28) 31px, rgba(144, 202, 249, 0.28) 32px);
+    border: 1.5px solid #FDE2EC; border-radius: 18px; padding: 16px 18px 16px 56px; line-height: 32px;
+    box-shadow: 0 8px 24px rgba(139, 125, 180, 0.12);
+  }
+  .diary-meta { font-size: 12px; color: #8B6F99; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .diary-title { font-size: 15.5px; font-weight: 700; color: #3B2D5E; }
+  .diary-body { font-size: 13.5px; color: #3F345C; white-space: pre-wrap; }
+
+  /* Immersive Voice Call Overlay */
+  .call-mask {
+    position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: 48px 24px 36px;
+    background: radial-gradient(circle at 50% 30%, rgba(244, 143, 177, 0.35), transparent 55%),
+                linear-gradient(170deg, #251B47 0%, #1B2852 100%);
+    color: #FFFFFF;
+  }
+  .call-mask.open { display: flex; }
+  .call-ring {
+    width: 124px; height: 124px; border-radius: 999px; padding: 6px;
+    background: var(--accent-grad); box-shadow: 0 0 0 14px rgba(244, 143, 177, 0.16), 0 0 40px rgba(129, 182, 255, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    animation: pulseRing 2s infinite ease-in-out;
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .call-av {
+    width: 100%; height: 100%; border-radius: 999px; background: #2D264B;
+    display: flex; align-items: center; justify-content: center; font-size: 52px; overflow: hidden;
+  }
+  .call-av img { width: 100%; height: 100%; object-fit: cover; }
+  .call-sub {
+    max-width: 520px; width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 18px; padding: 14px 16px; font-size: 14px; line-height: 1.6;
+    text-align: center; min-height: 70px; max-height: 180px; overflow-y: auto;
+  }
+  .call-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .call-btn {
+    border: none; border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 700;
+    cursor: pointer; color: #FFFFFF; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+  }
+  .call-btn.hangup { background: #F43F5E; border-color: transparent; padding: 12px 26px; }
+  .call-btn.mic-active { background: #10B981; border-color: transparent; }
+
+  /* Modals */
+  .mask {
+    position: fixed; inset: 0; z-index: 50; background: rgba(20, 16, 40, 0.52);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .mask.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    background: var(--glass-strong); color: var(--ink);
+    border: 2px solid var(--border); border-radius: 24px; padding: 18px;
+    box-shadow: 0 24px 54px rgba(15, 10, 35, 0.3);
+  }
+  .m-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+  .m-lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  .m-inp, .m-area, .m-sel {
+    width: 100%; border: 1px solid rgba(167, 139, 250, 0.45); border-radius: 12px;
+    background: rgba(255,255,255,0.9); color: #261E42; padding: 9px 11px; font-size: 13px;
+    outline: none; font-family: inherit;
+  }
+  .m-area { min-height: 88px; resize: vertical; line-height: 1.5; }
+  .m-area.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-height: 120px; }
+  .m-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .mem-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 280px; overflow-y: auto; }
+  .mem-card { background: rgba(255,255,255,0.9); color: #261E42; border: 1px solid rgba(244, 143, 177, 0.35); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .c-dot { width: 24px; height: 24px; border-radius: 999px; border: 2px solid #FFFFFF; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  .c-dot.active { outline: 2.5px solid var(--ink); transform: scale(1.12); }
+
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 80;
+    background: rgba(30, 24, 62, 0.92); color: #FFFFFF; padding: 8px 18px;
+    border-radius: 999px; font-size: 12.5px; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+  }
+  .toast.show { display: block; }
+
+  @media (max-width: 640px) {
+    .msg-col { max-width: 86%; }
+    .tb-right .hide-xs { display: none; }
+  }
+</style>
+</head>
+<body data-theme="sakura" data-bubble="candy">
+<div class="wallpaper-layer" id="wallpaperLayer"></div>
+<div class="wallpaper-scrim" id="wallpaperScrim"></div>
+<div class="toast" id="toast"></div>
+<div class="app">
+<div class="backdrop" id="backdrop"></div>
+  <!-- Slide-Over Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="brand">✨ 星屿 · StarIsle</div>
+      <button class="icon-btn primary sm" id="newChatBtn">＋ 新对话</button>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-nav-btn" id="openMemBtn">🌌 记忆星河 (<span id="memCount">0</span>)</button>
+      <button class="sb-nav-btn" id="openPluginsBtn">🧩 插件 (<span id="pluginOnCount">0</span>)</button>
+      <button class="sb-nav-btn" id="openDiaryBtn">📔 日记本 (<span id="diaryCount">0</span>)</button>
+      <button class="sb-nav-btn" id="openThemeBtn">🎨 主题装扮</button>
+      <button class="sb-nav-btn full" id="openSetBtn">⚙️ 接口、语音与手机权限设置</button>
+    </div>
+    <div class="sb-section-lbl">历史对话</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sb-foot">
+      <button class="icon-btn" id="exportBtn" style="flex:1;">📤 导出全量备份</button>
+    </div>
+  </aside>
+
+  <!-- Main Full-Screen Area -->
+  <main class="main">
+    <!-- 1. Chat View (Full Screen by Default!) -->
+    <section class="view-panel active" id="view-chat">
+      <header class="topbar">
+        <div class="tb-left">
+          <button class="icon-btn round" id="menuBtn" title="打开菜单与功能">☰</button>
+          <div class="avatar-circle" id="aiAvatarTop">🐋</div>
+          <div class="tb-info">
+            <div class="tb-name" id="chatTitleTop">和小鲸鱼的新对话</div>
+            <div class="tb-status" id="modelStatusTop">未填 API Key · 点右上角「⚙️」设置</div>
+          </div>
+        </div>
+        <div class="tb-right">
+          <button class="icon-btn primary sm" id="callBtn" title="直接和他语音通话">📞 打电话</button>
+          <button class="icon-btn sm" id="chatPersonaBtn" title="当前窗口人设">🎭<span class="hide-xs"> 人设</span></button>
+          <button class="icon-btn sm" id="topMemBtn" title="记忆星河">🌌</button>
+          <button class="icon-btn sm" id="topSetBtn" title="设置">⚙️</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="composer-wrap">
+        <div class="composer-tools">
+          <button class="icon-btn sm" id="summarizeStarBtn">✨ 总结摘星</button>
+          <button class="icon-btn sm" id="quickGalaxyBtn">🌌 查看星图</button>
+          <button class="icon-btn sm" id="quickThemeBtn">🎨 换装扮</button>
+          <span id="activePluginBadge" style="font-size:11.5px;color:var(--muted);margin-left:auto;"></span>
+        </div>
+        <div class="composer">
+          <textarea id="msgInput" rows="1" placeholder="和小鲸鱼说点什么吧...（Enter 发送，Shift+Enter 换行）"></textarea>
+          <button class="send-btn" id="sendBtn">发送 ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Full-Screen Star-Map Memory Galaxy View -->
+    <section class="view-panel" id="view-galaxy">
+      <div class="sub-header" style="background:rgba(107, 73, 120, 0.35);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.12);color:#FFFFFF;padding:10px 14px;">
+        <div class="sub-title" style="white-space:nowrap;flex-shrink:0;">
+          <button class="icon-btn sm back-chat-btn" style="background:rgba(255,255,255,0.16);color:#FFFFFF;border-color:rgba(255,255,255,0.25);">← 返回</button>
+          <span style="margin-left:6px;font-weight:700;letter-spacing:0.04em;">星河记忆馆</span>
+        </div>
+        <div id="galaxyCountPill" style="padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);color:#FFFFFF;font-size:12px;font-weight:700;white-space:nowrap;">0 颗星</div>
+      </div>
+      <div class="galaxy-wrap" style="background:linear-gradient(175deg, #6B4978 0%, #484987 52%, #354E8A 100%);">
+        <div class="galaxy-canvas-box">
+          <canvas id="galaxyCanvas"></canvas>
+          <div style="position:absolute;top:12px;left:12px;right:12px;z-index:6;display:flex;flex-direction:column;gap:8px;pointer-events:none;">
+            <div style="display:flex;gap:8px;align-items:center;pointer-events:auto;">
+              <input class="galaxy-search" id="galaxySearch" type="text" placeholder="🔭 搜一颗记忆星星或关键词..." style="max-width:none;flex:1;background:rgba(255,255,255,0.16);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.28);padding:8px 14px;" />
+            </div>
+            <div class="galaxy-pills" id="galaxyPills" style="background:transparent;padding:0;pointer-events:auto;"></div>
+          </div>
+          <button class="icon-btn primary" id="openPickStarBtn" style="position:absolute;left:16px;bottom:16px;z-index:6;border-radius:999px;padding:10px 18px;font-size:13.5px;box-shadow:0 8px 24px rgba(244,143,177,0.45);">✨ 摘星</button>
+          <div id="galaxyHint" style="display:none;"></div>
+          <div class="galaxy-zoom" style="bottom:16px;right:16px;">
+            <button class="gz-btn" id="zoomInBtn">＋</button>
+            <button class="gz-btn" id="zoomOutBtn">－</button>
+            <button class="gz-btn" id="zoomResetBtn">⌖</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-around;padding:8px 12px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.95);flex-shrink:0;">
+          <label style="cursor:pointer;font-size:12.5px;font-weight:700;color:#4C3B78;display:flex;align-items:center;gap:4px;padding:6px 10px;">
+            📥 导入 JSON
+            <input id="importMemFile" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button id="openMemListBtn" style="border:none;background:transparent;font-size:12.5px;font-weight:700;color:#4C3B78;cursor:pointer;padding:6px 10px;">📜 星表列表</button>
+          <button id="clearMemBtn" style="border:none;background:transparent;font-size:12.5px;font-weight:700;color:#E11D48;cursor:pointer;padding:6px 10px;">🗑️ 清空</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Full-Screen Plugin Workshop View -->
+    <section class="view-panel" id="view-plugins">
+      <div class="sub-header">
+        <div class="sub-title">
+          <button class="icon-btn sm back-chat-btn">← 返回对话</button>
+          <span>🧩 插件工坊</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="icon-btn primary sm" id="newPluginBtn">＋ 新建 JS 插件</button>
+          <label class="icon-btn sm" style="cursor:pointer;">
+            📥 导入
+            <input id="importPluginFile" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button class="icon-btn sm" id="exportPluginsBtn">📤 导出</button>
+        </div>
+      </div>
+      <div class="scroll-pane">
+        <div class="pane-inner">
+          <div class="glass-card">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+              开启的插件会自动挂载到聊天里，AI 可以主动帮你摘星、写日记、操控手机，或者运行你自定义写的 JS 小脚本 ✨
+            </div>
+            <div class="plugin-grid" id="pluginGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Full-Screen Lined-Paper Diary View -->
+    <section class="view-panel" id="view-diary">
+      <div class="sub-header">
+        <div class="sub-title">
+          <button class="icon-btn sm back-chat-btn">← 返回对话</button>
+          <span>📔 拾光手账本</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select class="m-sel" id="diaryMoodFilter" style="width:auto;padding:5px 10px;font-size:12px;">
+            <option value="ALL">全部心情</option>
+            <option value="🐱 开心">🐱 开心</option>
+            <option value="✨ 闪闪发光">✨ 闪闪发光</option>
+            <option value="☁️ 软绵绵">☁️ 软绵绵</option>
+            <option value="🌙 晚安">🌙 晚安</option>
+            <option value="😿 委屈">😿 委屈</option>
+            <option value="😾 气呼呼">😾 气呼呼</option>
+          </select>
+          <button class="icon-btn primary sm" id="newDiaryBtn">✏️ 写日记</button>
+        </div>
+      </div>
+      <div class="scroll-pane">
+        <div class="pane-inner">
+          <div id="diaryList" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Full-Screen Theme, Avatars, Bubbles & Wallpaper View -->
+    <section class="view-panel" id="view-theme">
+      <div class="sub-header">
+        <div class="sub-title">
+          <button class="icon-btn sm back-chat-btn">← 返回对话</button>
+          <span>🎨 主题与装扮中心</span>
+        </div>
+      </div>
+      <div class="scroll-pane">
+        <div class="pane-inner">
+          <div class="glass-card">
+            <div class="card-title" style="margin-bottom:10px;">🖼️ 相册自选头像</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar-circle" id="previewAiAv" style="width:52px;height:52px;font-size:24px;">🐋</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;">AI 头像</div>
+                  <div style="display:flex;gap:6px;margin-top:4px;">
+                    <label class="icon-btn primary sm" style="cursor:pointer;">📷 相册选图<input id="pickAiAvFile" type="file" accept="image/*" style="display:none;" /></label>
+                    <button class="icon-btn sm" id="resetAiAvBtn">恢复 Emoji</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar-circle" id="previewUserAv" style="width:52px;height:52px;font-size:24px;">🐱</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;">我的头像</div>
+                  <div style="display:flex;gap:6px;margin-top:4px;">
+                    <label class="icon-btn primary sm" style="cursor:pointer;">📷 相册选图<input id="pickUserAvFile" type="file" accept="image/*" style="display:none;" /></label>
+                    <button class="icon-btn sm" id="resetUserAvBtn">恢复 Emoji</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title" style="margin-bottom:10px;">🌈 精选主题配色</div>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title" style="margin-bottom:10px;">💬 聊天气泡样式</div>
+            <div class="theme-grid" id="bubbleGrid"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title" style="margin-bottom:8px;">🌄 自定义聊天背景壁纸</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label class="icon-btn primary sm" style="cursor:pointer;">📷 从相册选壁纸<input id="pickBgFile" type="file" accept="image/*" style="display:none;" /></label>
+              <button class="icon-btn sm" id="clearBgBtn">恢复默认流光背景</button>
+            </div>
+            <div class="m-lbl" style="margin-top:12px;">壁纸清晰度 / 透明度</div>
+            <input id="bgOpacityRange" type="range" min="15" max="100" value="65" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Full-Screen Settings & Backup View -->
+    <section class="view-panel" id="view-settings">
+      <div class="sub-header">
+        <div class="sub-title">
+          <button class="icon-btn sm back-chat-btn">← 返回对话</button>
+          <span>⚙️ 接口、语音与权限设置</span>
+        </div>
+      </div>
+      <div class="scroll-pane">
+        <div class="pane-inner">
+          <div class="glass-card">
+            <div class="card-head">
+              <div class="card-title">🔌 API 与人设配置</div>
+            </div>
+            <div class="m-lbl" style="margin-top:2px;">常用模型一键预设</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <button class="icon-btn sm" id="presetDsBtn">🐋 DeepSeek</button>
+              <button class="icon-btn sm" id="presetGeminiBtn">✨ Gemini</button>
+              <button class="icon-btn sm" id="presetOaiBtn">🤖 OpenAI</button>
+              <button class="icon-btn sm" id="presetKimiBtn">🌙 Kimi</button>
+              <button class="icon-btn sm" id="presetQwenBtn">☁️ 通义千问</button>
+              <button class="icon-btn sm" id="presetDoubaoBtn">🫧 豆包</button>
+              <button class="icon-btn sm" id="presetOrBtn">🧩 OpenRouter</button>
+            </div>
+            <div class="m-lbl">接口地址（Base URL）</div>
+            <input class="m-inp" id="cfgBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+            <div class="m-lbl">API Key（仅保存在本地）</div>
+            <input class="m-inp" id="cfgApiKey" type="password" placeholder="sk-..." />
+            <div class="m-lbl">模型名称（Model）</div>
+            <div style="display:flex;gap:6px;">
+              <input class="m-inp" id="cfgModel" type="text" placeholder="deepseek-chat" style="flex:1;" />
+              <button class="icon-btn sm" id="fetchModelsBtn" type="button">🔍 拉取列表</button>
+            </div>
+            <select class="m-sel" id="fetchedModelSel" style="display:none;margin-top:6px;"></select>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:130px;"><div class="m-lbl">AI 名字</div><input class="m-inp" id="cfgAiName" type="text" /></div>
+              <div style="width:90px;"><div class="m-lbl">AI Emoji</div><input class="m-inp" id="cfgAiAvatar" type="text" /></div>
+              <div style="flex:1;min-width:130px;"><div class="m-lbl">你的昵称</div><input class="m-inp" id="cfgUserName" type="text" /></div>
+              <div style="width:90px;"><div class="m-lbl">你的 Emoji</div><input class="m-inp" id="cfgUserAvatar" type="text" /></div>
+            </div>
+            <div class="m-lbl">全局系统提示词（System Prompt）</div>
+            <textarea class="m-area" id="cfgPrompt"></textarea>
+            <div class="m-foot"><button class="icon-btn primary" id="saveSetBtn">保存设置</button></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-head">
+              <div class="card-title">🐦 青鸟灵犀 · 语音与情绪耳朵设置</div>
+              <button class="icon-btn sm" id="testTtsBtn">▶️ 试听语音</button>
+            </div>
+            <div class="m-lbl">语音合成服务商</div>
+            <select class="m-sel" id="cfgTtsMode">
+              <option value="browser">浏览器自带语音（免 Key）</option>
+              <option value="siliconflow">SiliconFlow（CosyVoice2）</option>
+              <option value="fish">Fish Audio</option>
+              <option value="elevenlabs">ElevenLabs</option>
+              <option value="api">OpenAI 兼容 TTS</option>
+            </select>
+            <div id="ttsApiFields">
+              <div class="m-lbl">语音接口地址（TTS URL）</div>
+              <input class="m-inp" id="cfgTtsUrl" type="text" placeholder="https://api.siliconflow.cn/v1/audio/speech" />
+              <div class="m-lbl">语音 API Key</div>
+              <input class="m-inp" id="cfgTtsKey" type="password" placeholder="sk-..." />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:150px;"><div class="m-lbl">语音模型（Model）</div><input class="m-inp" id="cfgTtsModel" type="text" placeholder="FunAudioLLM/CosyVoice2-0.5B" /></div>
+                <div style="flex:1;min-width:150px;"><div class="m-lbl">音色 ID（Voice）</div><input class="m-inp" id="cfgTtsVoice" type="text" placeholder="FunAudioLLM/CosyVoice2-0.5B:alex" /></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:140px;"><div class="m-lbl">语速（0.7 ~ 1.4）</div><input class="m-inp" id="cfgVoiceRate" type="number" step="0.1" min="0.7" max="1.4" value="1.0" /></div>
+              <div style="flex:1;min-width:140px;"><div class="m-lbl">音调（0.7 ~ 1.5）</div><input class="m-inp" id="cfgVoicePitch" type="number" step="0.1" min="0.7" max="1.5" value="1.1" /></div>
+            </div>
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(167,139,250,0.35);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:13.5px;font-weight:700;">🎧 情绪耳朵（实时语气感知）</div>
+                  <div style="font-size:11.5px;color:var(--muted);">通话时感知你的情绪与语气，并悄悄注入后台提示词让 AI 更懂你</div>
+                </div>
+                <button type="button" class="switch on" id="earToggleBtn"></button>
+              </div>
+              <div id="earFields" style="margin-top:8px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:150px;"><div class="m-lbl">情绪耳模式</div>
+                    <select class="m-sel" id="cfgEarMode">
+                      <option value="smart">轻量本地语气感知（免额外 Key）</option>
+                      <option value="qwen">千问 / Gemini 多模态情绪耳 API</option>
+                    </select>
+                  </div>
+                  <div style="flex:1;min-width:150px;"><div class="m-lbl">情绪耳模型（可选）</div><input class="m-inp" id="cfgEarModel" type="text" placeholder="qwen-omni-turbo / gemini-2.5-flash" /></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:150px;"><div class="m-lbl">情绪耳接口地址（可选）</div><input class="m-inp" id="cfgEarUrl" type="text" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" /></div>
+                  <div style="flex:1;min-width:150px;"><div class="m-lbl">情绪耳 Key（可选）</div><input class="m-inp" id="cfgEarKey" type="password" placeholder="sk-..." /></div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                <div style="font-size:12.5px;font-weight:600;">🌙 60 秒静音轻声唤语 &amp; 挂断自动生成灵犀纪要</div>
+                <button type="button" class="switch on" id="proactiveToggleBtn"></button>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">⏰ 自动唤醒（主动找你聊天）</div>
+                <div style="font-size:12px;color:var(--muted);">开启后，如果你一段时间没说话，他会主动发消息关心你或找你聊聊天</div>
+              </div>
+              <button type="button" class="switch" id="wakeToggleBtn"></button>
+            </div>
+            <div id="wakeFields" style="display:none;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:140px;">
+                  <div class="m-lbl">静默多久唤醒（分钟）</div>
+                  <input class="m-inp" id="cfgWakeMins" type="number" min="1" max="1440" value="30" />
+                </div>
+                <div style="flex:2;min-width:180px;">
+                  <div class="m-lbl">唤醒提示词</div>
+                  <input class="m-inp" id="cfgWakePrompt" type="text" placeholder="比如：温柔提醒喝水、问问在忙什么" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" id="androidPermCard">
+            <div class="card-title" style="margin-bottom:6px;">📱 手机原生权限（APK 专用）</div>
+            <div id="androidPermStatus" style="font-size:12.5px;color:var(--muted);line-height:1.6;">
+              当前为网页模式；用 GitHub 工程包编译成 APK 安装后，可在这里一键开启「文件读写」和「无障碍操控」。
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="icon-btn sm" id="reqStorageBtn">📁 授权所有文件访问</button>
+              <button class="icon-btn sm" id="reqA11yBtn">🤖 开启无障碍操控</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title" style="margin-bottom:6px;">📦 数据备份与迁移</div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="icon-btn primary sm" id="exportFullBtn">📤 导出全量 JSON 备份</button>
+              <label class="icon-btn sm" style="cursor:pointer;">
+                📥 恢复全量备份
+                <input id="importFullFile" type="file" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Immersive Voice Call Overlay -->
+<div class="call-mask" id="callMask">
+  <div style="text-align:center;">
+    <div style="font-size:20px;font-weight:800;" id="callAiName">小鲸鱼</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-top:4px;" id="callStatus">通话已接通 · 00:00</div>
+    <div style="font-size:11.5px;color:#FDE68A;margin-top:4px;" id="callEarBadge">🎧 情绪耳朵聆听中 · 随时可开口打断</div>
+  </div>
+  <div class="call-ring">
+    <div class="call-av" id="callAvBox">🐋</div>
+  </div>
+  <div class="call-sub" id="callSubBox">点下方「🎙️ 说话」直接开口聊，也可以在下面打字发给他，他会用声音回复你 ✨</div>
+  <div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;align-items:center;">
+    <div style="display:flex;gap:8px;width:100%;">
+      <input class="m-inp" id="callTextInp" type="text" placeholder="不方便开口时，也可以打字跟他说..." style="background:rgba(255,255,255,0.16);color:#FFFFFF;border-color:rgba(255,255,255,0.28);" />
+      <button class="icon-btn primary sm" id="callSendTextBtn">发送</button>
+    </div>
+    <div class="call-controls">
+      <button class="call-btn" id="callMicBtn">🎙️ 点击说话</button>
+      <button class="call-btn" id="callMuteTtsBtn">🔊 朗读：开</button>
+      <button class="call-btn hangup" id="callHangupBtn">挂断</button>
+    </div>
+  </div>
+</div>
+
+<!-- Per-Chat Persona Modal -->
+<div class="mask" id="setMask">
+  <div class="modal">
+    <div class="m-title">🎭 本对话窗口独立设置</div>
+    <div class="m-lbl">独立模型名称（可选）</div>
+    <input class="m-inp" id="chatCfgModel" type="text" placeholder="留空使用全局模型" />
+    <div class="m-lbl">独立 AI 名字（可选）</div>
+    <input class="m-inp" id="chatCfgName" type="text" placeholder="留空使用全局名字" />
+    <div class="m-lbl">独立人设 / 补充提示词（可选）</div>
+    <textarea class="m-area" id="chatCfgPrompt" placeholder="为这个聊天窗口单独写一段设定..."></textarea>
+    <div class="m-foot">
+      <button class="icon-btn" id="closeSetBtn">取消</button>
+      <button class="icon-btn primary" id="saveChatCfgBtn">保存窗口设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Memory List Modal -->
+<div class="mask" id="memMask">
+  <div class="modal">
+    <div class="m-title">📋 星星记忆列表</div>
+    <div style="display:flex;gap:6px;">
+      <input class="m-inp" id="newMemInput" type="text" placeholder="例如：11.28 是我们认识第 200 天..." />
+      <button class="icon-btn primary" id="addMemBtn">添加</button>
+    </div>
+    <div class="mem-list" id="memList"></div>
+    <div class="m-foot"><button class="icon-btn primary" id="closeMemBtn">完成</button></div>
+  </div>
+</div>
+
+<!-- Star Detail / Edit Modal -->
+<div class="mask" id="starMask">
+  <div class="modal">
+    <div class="m-title" id="starModalTitle">🌟 记忆星详情</div>
+    <div class="m-lbl">星星标题</div>
+    <input class="m-inp" id="starTitleInp" type="text" />
+    <div style="display:flex;gap:8px;">
+      <div style="flex:1;"><div class="m-lbl">所属星群</div><input class="m-inp" id="starFolderInp" type="text" /></div>
+      <div style="width:110px;"><div class="m-lbl">重要度 (0.1~1)</div><input class="m-inp" id="starImpInp" type="number" step="0.1" min="0.1" max="1" value="0.8" /></div>
+    </div>
+    <div class="m-lbl">糖果星色</div>
+    <div class="color-row" id="starColorRow"></div>
+    <div class="m-lbl">记忆内容</div>
+    <textarea class="m-area" id="starContentInp"></textarea>
+    <div class="m-foot">
+      <button class="icon-btn danger" id="starDelBtn" style="margin-right:auto;">🗑️ 删除</button>
+      <button class="icon-btn" id="starMoveBtn">📍 移动</button>
+      <button class="icon-btn" id="starCloseBtn">关闭</button>
+      <button class="icon-btn primary" id="starSaveBtn">保存 ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom JS Plugin Modal -->
+<div class="mask" id="pluginMask">
+  <div class="modal" style="max-width:540px;">
+    <div class="m-title" id="pluginModalTitle">🧩 新建自定义 JS 插件</div>
+    <div style="display:flex;gap:8px;">
+      <div style="flex:1;"><div class="m-lbl">函数名（英文）</div><input class="m-inp" id="plgNameInp" type="text" /></div>
+      <div style="flex:1;"><div class="m-lbl">展示名称</div><input class="m-inp" id="plgTitleInp" type="text" /></div>
+    </div>
+    <div class="m-lbl">工具描述</div>
+    <input class="m-inp" id="plgDescInp" type="text" />
+    <div class="m-lbl">参数 JSON Schema</div>
+    <textarea class="m-area code" id="plgSchemaInp" style="min-height:76px;"></textarea>
+    <div class="m-lbl">JS 执行代码</div>
+    <textarea class="m-area code" id="plgCodeInp"></textarea>
+    <div id="plgTestOut" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#F5F3FF;color:#3B2D5E;font-size:12px;white-space:pre-wrap;"></div>
+    <div class="m-foot">
+      <button class="icon-btn" id="plgTestBtn" style="margin-right:auto;">▶️ 测试</button>
+      <button class="icon-btn" id="plgCancelBtn">取消</button>
+      <button class="icon-btn primary" id="plgSaveBtn">保存插件 ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- Diary Editor Modal -->
+<div class="mask" id="diaryMask">
+  <div class="modal">
+    <div class="m-title">✏️ 写一篇日记</div>
+    <div class="m-lbl">标题</div>
+    <input class="m-inp" id="diaryTitleInp" type="text" placeholder="今天的标题..." />
+    <div style="display:flex;gap:8px;">
+      <div style="flex:1;"><div class="m-lbl">心情</div>
+        <select class="m-sel" id="diaryMoodInp">
+          <option value="🐱 开心">🐱 开心</option><option value="✨ 闪闪发光">✨ 闪闪发光</option>
+          <option value="☁️ 软绵绵">☁️ 软绵绵</option><option value="🌙 晚安">🌙 晚安</option>
+          <option value="😿 委屈">😿 委屈</option><option value="😾 气呼呼">😾 气呼呼</option>
+        </select>
+      </div>
+      <div style="flex:1;"><div class="m-lbl">天气</div>
+        <select class="m-sel" id="diaryWeatherInp">
+          <option value="☀️ 晴">☀️ 晴</option><option value="⛅ 多云">⛅ 多云</option>
+          <option value="🌧️ 小雨">🌧️ 小雨</option><option value="❄️ 下雪">❄️ 下雪</option><option value="🌈 彩虹">🌈 彩虹</option>
+        </select>
+      </div>
+    </div>
+    <div class="m-lbl">正文</div>
+    <textarea class="m-area" id="diaryContentInp" placeholder="记下今天发生的小事吧..."></textarea>
+    <div class="m-foot">
+      <button class="icon-btn" id="diaryCancelBtn">取消</button>
+      <button class="icon-btn primary" id="diarySaveBtn">存入日记本 📔</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="mask" id="confirmMask">
+  <div class="modal" style="max-width:340px;">
+    <div class="m-title" id="confirmTitle">确认操作</div>
+    <div id="confirmDesc" style="font-size:13px;color:var(--muted);line-height:1.6;"></div>
+    <div class="m-foot">
+      <button class="icon-btn" id="confirmNo">取消</button>
+      <button class="icon-btn primary" id="confirmYes">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LS_CFG = "xjy_chat_cfg_v1";
+  var LS_CHATS = "xjy_chat_list_v1";
+  var LS_MEMS = "xjy_chat_mems_v1";
+  var LS_LINKS = "xjy_chat_links_v1";
+  var LS_PLUGINS = "xjy_chat_plugins_v2";
+  var LS_DIARY = "xjy_chat_diary_v2";
+  var LS_APPEAR = "xjy_chat_appear_v3";
+
+  var CANDY_COLORS = ["#FFB7D5", "#93C5FD", "#FDE68A", "#C4B5FD", "#A7F3D0", "#FDBA74", "#FCA5A5", "#E0E7FF"];
+  var THEMES = [
+    { id: "sakura", name: "🌸 樱花海盐", swatch: "linear-gradient(135deg, #FFC6E0, #A9D6FF)" },
+    { id: "aurora", name: "🌌 极光星夜", swatch: "linear-gradient(135deg, #1D1B42, #38BDF8)" },
+    { id: "berry", name: "🍓 草莓牛奶", swatch: "linear-gradient(135deg, #FB7185, #FFE4EE)" },
+    { id: "sky", name: "☁️ 晴空云朵", swatch: "linear-gradient(135deg, #60A5FA, #E0F2FE)" },
+    { id: "matcha", name: "🍵 抹茶奶绿", swatch: "linear-gradient(135deg, #34D399, #FEF08A)" },
+    { id: "midnight", name: "🖤 暗夜星云", swatch: "linear-gradient(135deg, #0E0F1A, #EC4899)" }
+  ];
+  var BUBBLES = [
+    { id: "candy", name: "🍬 粉蓝软糖", swatch: "linear-gradient(135deg, #F48FB1, #81B6FF)" },
+    { id: "glass", name: "🫧 磨砂玻璃", swatch: "linear-gradient(135deg, rgba(255,255,255,0.8), rgba(244,143,177,0.5))" },
+    { id: "cream", name: "🎀 奶油甜心", swatch: "linear-gradient(135deg, #FFF9F0, #F9A8D4)" },
+    { id: "starlight", name: "🌌 星空微光", swatch: "linear-gradient(135deg, #2D2452, #A78BFA)" },
+    { id: "minimal", name: "☁️ 极简纯白", swatch: "linear-gradient(135deg, #FFFFFF, #CBD5E1)" }
+  ];
+
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v !== null && v !== undefined ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  var cfg = lsGet(LS_CFG, {
+    baseUrl: "https://api.deepseek.com/v1", apiKey: "", model: "deepseek-chat",
+    aiName: "小鲸鱼", aiAvatar: "🐋", userName: "哈基米", userAvatar: "🐱",
+    voiceRate: 1.0, voicePitch: 1.1,
+    systemPrompt: "你是温柔、聪明又幽默的 AI 搭子，说话自然亲切，会合理使用工具帮用户记录星星记忆、日记和操控手机。"
+  });
+  var appear = lsGet(LS_APPEAR, {
+    theme: "sakura", bubble: "candy", aiAvatarImg: "", userAvatarImg: "", bgImg: "", bgOpacity: 65
+  });
+  var chats = lsGet(LS_CHATS, []);
+  if (!Array.isArray(chats) || !chats.length) {
+    chats = [{ id: "c_" + Date.now(), title: "和" + (cfg.aiName || "小鲸鱼") + "的新对话", messages: [], persona: {} }];
+    lsSet(LS_CHATS, chats);
+  }
+  var activeChatId = chats[0].id;
+
+  var memories = lsGet(LS_MEMS, null);
+  if (!Array.isArray(memories)) {
+    memories = [
+      { id: "star_guide_1", title: "欢迎来到记忆星河", content: "每颗星星都是一段记忆，可以点击查看、修改、移动位置，或者从 Operit 导出 JSON 一键导入！", folderPath: "星河指南", importance: 0.95, color: "#FFB7D5", x: -95, y: -40 },
+      { id: "star_guide_2", title: "对话自动关联记忆", content: "每次发消息时，系统会自动挑出最相关的星星记忆放进上下文，让他一直记得你们的约定。", folderPath: "星河指南", importance: 0.85, color: "#93C5FD", x: 65, y: -65 },
+      { id: "star_guide_3", title: "插件与语音通话", content: "右上角可以直接打电话！开启插件后，AI 还能主动帮你摘星、写日记和读写手机文件。", folderPath: "星河指南", importance: 0.82, color: "#FDE68A", x: 10, y: 75 }
+    ];
+    lsSet(LS_MEMS, memories);
+  }
+  var links = lsGet(LS_LINKS, [
+    { sourceId: "star_guide_1", targetId: "star_guide_2", type: "guide" },
+    { sourceId: "star_guide_2", targetId: "star_guide_3", type: "guide" }
+  ]);
+  if (!Array.isArray(links)) links = [];
+
+  var BUILTIN_PLUGINS = [
+        { id: "builtin_send_voice", name: "send_voice_message", title: "🎙️ 发送语音条", description: "在对话中直接向用户发送一条可点击播放的微信风语音条（使用青鸟灵犀语音模型）。", builtin: true, enabled: true, parameters: { type: "object", properties: { text: { type: "string", description: "语音条里要说的话" }, emotion: { type: "string", description: "语气，如：温柔、撒娇、开心" } }, required: ["text"] } },
+    { id: "builtin_phone_list_files", name: "phone_list_files", title: "📁 查看手机目录", description: "列出手机存储指定目录下的文件和文件夹（需安装 APK 并开启文件权限）。", builtin: true, enabled: true, parameters: { type: "object", properties: { path: { type: "string", description: "目录路径，留空表示 /sdcard 根目录" } } } },
+    { id: "builtin_phone_read_file", name: "phone_read_file", title: "📄 读取手机文件", description: "读取手机里的文本文件（.txt/.md/.json/代码等）。", builtin: true, enabled: true, parameters: { type: "object", properties: { path: { type: "string", description: "文件路径" } }, required: ["path"] } },
+    { id: "builtin_phone_write_file", name: "phone_write_file", title: "✍️ 新建/修改手机文件", description: "在手机存储中新建或覆盖写入文本文件。", builtin: true, enabled: true, parameters: { type: "object", properties: { path: { type: "string", description: "文件路径" }, content: { type: "string", description: "文件内容" } }, required: ["path", "content"] } },
+    { id: "builtin_phone_ui", name: "phone_get_screen_ui", title: "📱 查看手机屏幕元素", description: "通过无障碍服务获取当前手机屏幕上的文字、按钮和坐标。", builtin: true, enabled: true, parameters: { type: "object", properties: {} } },
+    { id: "builtin_phone_tap", name: "phone_tap_or_click", title: "👆 点击屏幕/按钮", description: "根据文字或坐标点击手机屏幕上的按钮。", builtin: true, enabled: true, parameters: { type: "object", properties: { text: { type: "string" }, x: { type: "number" }, y: { type: "number" } } } },
+    { id: "builtin_phone_swipe", name: "phone_swipe", title: "💨 滑动屏幕", description: "在手机屏幕上执行滑动手势。", builtin: true, enabled: true, parameters: { type: "object", properties: { x1: { type: "number" }, y1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" } }, required: ["x1", "y1", "x2", "y2"] } },
+    { id: "builtin_phone_input", name: "phone_input_text", title: "⌨️ 手机输入框打字", description: "向当前聚焦的手机输入框输入文字。", builtin: true, enabled: true, parameters: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
+    { id: "builtin_phone_sys", name: "phone_system_action", title: "🏠 返回/桌面/打开App", description: "执行系统导航（back/home/recents）或按包名打开 App。", builtin: true, enabled: true, parameters: { type: "object", properties: { action: { type: "string", enum: ["back", "home", "recents", "open_app"] }, packageName: { type: "string" } }, required: ["action"] } },
+    { id: "builtin_add_star", name: "add_memory_star", title: "✨ 摘星记忆", description: "将重要约定、偏好或瞬间作为一颗新的记忆星星存入记忆星河。", builtin: true, enabled: true, parameters: { type: "object", properties: { title: { type: "string" }, content: { type: "string" }, folderPath: { type: "string" }, importance: { type: "number" } }, required: ["title", "content"] } },
+    { id: "builtin_write_diary", name: "write_diary", title: "📔 拾光写日记", description: "帮用户在手账日记本中写下一篇带心情和天气标签的日记。", builtin: true, enabled: true, parameters: { type: "object", properties: { title: { type: "string" }, content: { type: "string" }, mood: { type: "string" }, weather: { type: "string" } }, required: ["title", "content"] } },
+    { id: "builtin_time", name: "get_current_time", title: "🕰️ 当前时间", description: "获取用户本地的当前日期、星期和具体时间。", builtin: true, enabled: true, parameters: { type: "object", properties: {} } },
+    { id: "builtin_dice_tarot", name: "dice_and_tarot", title: "🔮 骰子与猫猫塔罗", description: "掷骰子或抽取一张今日幸运猫猫塔罗牌。", builtin: true, enabled: true, parameters: { type: "object", properties: { mode: { type: "string", enum: ["dice", "tarot"] }, sides: { type: "number" } }, required: ["mode"] } }
+  ];
+
+  var plugins = lsGet(LS_PLUGINS, null);
+  if (!Array.isArray(plugins) || !plugins.length) {
+    plugins = BUILTIN_PLUGINS.slice();
+    lsSet(LS_PLUGINS, plugins);
+  } else {
+    var pSeen = {};
+    for (var pi = 0; pi < plugins.length; pi++) pSeen[plugins[pi].id] = true;
+    var pChanged = false;
+    for (var pj = 0; pj < BUILTIN_PLUGINS.length; pj++) {
+      if (!pSeen[BUILTIN_PLUGINS[pj].id]) { plugins.push(BUILTIN_PLUGINS[pj]); pChanged = true; }
+    }
+    if (pChanged) lsSet(LS_PLUGINS, plugins);
+  }
+
+  var diaries = lsGet(LS_DIARY, [
+    { id: "d_welcome", title: "粉蓝星河小窝开张啦", mood: "✨ 闪闪发光", weather: "☀️ 晴", content: "今天把聊天、星星记忆库、JS 插件工坊、语音电话和手账日记本都搬进同一个小窝啦～", date: new Date().toLocaleString("zh-CN", { hour12: false }) }
+  ]);
+  if (!Array.isArray(diaries)) diaries = [];
+
+  var isSending = false;
+  var confirmCb = null;
+  var activeTab = "chat";
+  var editingStarId = null;
+  var movingStarId = null;
+  var selectedStarColor = CANDY_COLORS[0];
+  var editingPluginId = null;
+  var activeFolderFilter = "ALL";
+  var galaxyQuery = "";
+  var cam = { x: 0, y: 0, zoom: 1 };
+  var draggingCam = false, draggingStar = false, pointerMoved = false;
+  var dragStart = { x: 0, y: 0, camX: 0, camY: 0 };
+  var bgStars = [];
+  var meteor = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
+
+  function showToast(txt) {
+    var el = document.getElementById("toast");
+    el.textContent = txt; el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+  function openConfirm(title, desc, cb) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmDesc").textContent = desc;
+    confirmCb = cb;
+    document.getElementById("confirmMask").classList.add("open");
+  }
+  function getActiveChat() {
+    for (var i = 0; i < chats.length; i++) if (chats[i].id === activeChatId) return chats[i];
+    return chats[0];
+  }
+
+  function renderAvatarEl(el, imgData, emojiFallback) {
+    if (!el) return;
+    el.innerHTML = "";
+    if (imgData) {
+      var img = document.createElement("img");
+      img.src = imgData;
+      el.appendChild(img);
+    } else {
+      el.textContent = emojiFallback;
+    }
+  }
+
+  function applyAppearance() {
+    document.body.setAttribute("data-theme", appear.theme || "sakura");
+    document.body.setAttribute("data-bubble", appear.bubble || "candy");
+    var wp = document.getElementById("wallpaperLayer");
+    var sc = document.getElementById("wallpaperScrim");
+    if (appear.bgImg) {
+      wp.style.backgroundImage = "url(" + appear.bgImg + ")";
+      wp.style.opacity = String((appear.bgOpacity || 65) / 100);
+      sc.style.display = "block";
+    } else {
+      wp.style.backgroundImage = "none";
+      wp.style.opacity = "0";
+      sc.style.display = "none";
+    }
+    renderAvatarEl(document.getElementById("aiAvatarTop"), appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+    renderAvatarEl(document.getElementById("previewAiAv"), appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+    renderAvatarEl(document.getElementById("previewUserAv"), appear.userAvatarImg, cfg.userAvatar || "🐱");
+    renderAvatarEl(document.getElementById("callAvBox"), appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+  }
+
+  function compressImageFile(file, maxSide, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        var cw = Math.round(w * scale), ch = Math.round(h * scale);
+        var cv = document.createElement("canvas");
+        cv.width = cw; cv.height = ch;
+        cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+        cb(cv.toDataURL("image/jpeg", 0.84));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderThemeView() {
+    var tg = document.getElementById("themeGrid");
+    tg.innerHTML = "";
+    THEMES.forEach(function (t) {
+      var btn = document.createElement("div");
+      btn.className = "theme-opt" + (appear.theme === t.id ? " active" : "");
+      btn.innerHTML = '<div class="theme-swatch" style="background:' + t.swatch + ';"></div>' + t.name;
+      btn.onclick = function () {
+        appear.theme = t.id; lsSet(LS_APPEAR, appear);
+        applyAppearance(); renderThemeView(); showToast("已切换主题：" + t.name);
+      };
+      tg.appendChild(btn);
+    });
+    var bg = document.getElementById("bubbleGrid");
+    bg.innerHTML = "";
+    BUBBLES.forEach(function (b) {
+      var btn = document.createElement("div");
+      btn.className = "theme-opt" + (appear.bubble === b.id ? " active" : "");
+      btn.innerHTML = '<div class="theme-swatch" style="background:' + b.swatch + ';"></div>' + b.name;
+      btn.onclick = function () {
+        appear.bubble = b.id; lsSet(LS_APPEAR, appear);
+        applyAppearance(); renderThemeView(); showToast("已切换气泡：" + b.name);
+      };
+      bg.appendChild(btn);
+    });
+    document.getElementById("bgOpacityRange").value = appear.bgOpacity || 65;
+  }
+
+  document.getElementById("pickAiAvFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    compressImageFile(f, 200, function (url) {
+      appear.aiAvatarImg = url; lsSet(LS_APPEAR, appear);
+      applyAppearance(); renderMessages(); showToast("AI 头像已更新 ✨");
+    });
+    e.target.value = "";
+  });
+  document.getElementById("resetAiAvBtn").onclick = function () {
+    appear.aiAvatarImg = ""; lsSet(LS_APPEAR, appear); applyAppearance(); renderMessages();
+  };
+  document.getElementById("pickUserAvFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    compressImageFile(f, 200, function (url) {
+      appear.userAvatarImg = url; lsSet(LS_APPEAR, appear);
+      applyAppearance(); renderMessages(); showToast("你的头像已更新 🐱");
+    });
+    e.target.value = "";
+  });
+  document.getElementById("resetUserAvBtn").onclick = function () {
+    appear.userAvatarImg = ""; lsSet(LS_APPEAR, appear); applyAppearance(); renderMessages();
+  };
+  document.getElementById("pickBgFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    compressImageFile(f, 1280, function (url) {
+      appear.bgImg = url; lsSet(LS_APPEAR, appear);
+      applyAppearance(); showToast("背景壁纸已换好 🌄");
+    });
+    e.target.value = "";
+  });
+  document.getElementById("clearBgBtn").onclick = function () {
+    appear.bgImg = ""; lsSet(LS_APPEAR, appear); applyAppearance(); showToast("已恢复默认流光背景 ✨");
+  };
+  document.getElementById("bgOpacityRange").addEventListener("input", function () {
+    appear.bgOpacity = Number(this.value) || 65;
+    lsSet(LS_APPEAR, appear); applyAppearance();
+  });
+
+  function switchTab(tab) {
+    activeTab = tab;
+    var panels = document.querySelectorAll(".view-panel");
+    for (var j = 0; j < panels.length; j++) panels[j].classList.toggle("active", panels[j].id === "view-" + tab);
+    closeSidebar();
+    if (tab === "galaxy") { resizeGalaxyCanvas(); renderGalaxyPills(); drawGalaxy(); }
+    else if (tab === "plugins") { renderPlugins(); }
+    else if (tab === "diary") { renderDiaries(); }
+    else if (tab === "theme") { renderThemeView(); }
+    else if (tab === "settings") { loadSettingsForm(); refreshAndroidPermStatus(); }
+  }
+
+  var backBtns = document.querySelectorAll(".back-chat-btn");
+  for (var bb = 0; bb < backBtns.length; bb++) backBtns[bb].onclick = function () { switchTab("chat"); };
+
+  function renderSidebar() {
+    document.getElementById("memCount").textContent = memories.length;
+    var gcp = document.getElementById("galaxyCountPill"); if (gcp) gcp.textContent = memories.length + " 颗星";
+    var enabledPlugins = plugins.filter(function (p) { return p.enabled; });
+    document.getElementById("pluginOnCount").textContent = enabledPlugins.length;
+    document.getElementById("diaryCount").textContent = diaries.length;
+    document.getElementById("activePluginBadge").textContent = enabledPlugins.length ? ("已挂载 " + enabledPlugins.length + " 个插件") : "未开启插件";
+
+    var box = document.getElementById("chatList");
+    box.innerHTML = "";
+    chats.forEach(function (c) {
+      var item = document.createElement("div");
+      item.className = "chat-item" + (c.id === activeChatId ? " active" : "");
+      var info = document.createElement("div");
+      info.style.minWidth = "0"; info.style.flex = "1";
+      info.innerHTML = '<div class="ci-title">' + String(c.title || "新对话").replace(/</g, "&lt;") + '</div>' +
+        '<div class="ci-sub">' + (c.messages ? c.messages.length : 0) + ' 条消息</div>';
+      var del = document.createElement("button");
+      del.className = "ci-del"; del.textContent = "✕";
+      del.onclick = function (ev) {
+        ev.stopPropagation();
+        if (chats.length <= 1) {
+          openConfirm("清空当前对话", "确定清空这个对话里的消息吗？", function () { c.messages = []; lsSet(LS_CHATS, chats); renderAll(); });
+          return;
+        }
+        openConfirm("删除对话", "确定删除「" + (c.title || "这个对话") + "」吗？", function () {
+          chats = chats.filter(function (x) { return x.id !== c.id; });
+          if (activeChatId === c.id) activeChatId = chats[0].id;
+          lsSet(LS_CHATS, chats); renderAll();
+        });
+      };
+      item.onclick = function () { activeChatId = c.id; switchTab("chat"); renderAll(); };
+      item.appendChild(info); item.appendChild(del); box.appendChild(item);
+    });
+  }
+
+  function splitThink(raw) {
+    var text = String(raw || "");
+    var m = text.match(/<think>([\s\S]*?)<\/think>/);
+    if (m) return { think: m[1].trim(), body: text.replace(/<think>[\s\S]*?<\/think>/, "").trim() };
+    if (text.indexOf("<think>") === 0) return { think: text.slice(7).trim(), body: "" };
+    return { think: "", body: text };
+  }
+
+  function renderSimpleMarkdown(txt) {
+    var esc = String(txt || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    esc = esc.replace(/```([\s\S]*?)```/g, function (_, code) { return "<pre><code>" + code.trim() + "</code></pre>"; });
+    esc = esc.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    esc = esc.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+    return esc.split(/\n{2,}/).map(function (p) { return "<p>" + p.replace(/\n/g, "<br/>") + "</p>"; }).join("");
+  }
+
+  function renderMessages() {
+    var chat = getActiveChat();
+    var p = chat.persona || {};
+    var showName = p.aiName || cfg.aiName || "小鲸鱼";
+    var showModel = p.model || cfg.model || "deepseek-chat";
+    renderAvatarEl(document.getElementById("aiAvatarTop"), appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+    document.getElementById("chatTitleTop").textContent = chat.title || showName;
+    document.getElementById("modelStatusTop").textContent = cfg.apiKey
+      ? (showModel + " · " + memories.length + " 颗星 · 点右上角 📞 可语音通话")
+      : "未填 API Key · 点右上角「⚙️」填入即可开聊";
+
+    var box = document.getElementById("messages");
+    box.innerHTML = "";
+    if (!chat.messages || !chat.messages.length) {
+      var emp = document.createElement("div");
+      emp.className = "empty-state";
+      emp.innerHTML =
+        '<div style="font-size:40px;margin-bottom:8px;">' + (cfg.aiAvatar || "🐋") + '</div>' +
+        '<div style="font-size:17px;font-weight:800;margin-bottom:8px;">欢迎来到星屿 · StarIsle ✨</div>' +
+        '<div style="font-size:13px;color:var(--muted);line-height:1.7;">' +
+        '点左上角 <b>☰</b> 打开全屏功能菜单（<b>记忆星河 · 插件工坊 · 拾光日记 · 主题装扮</b>），<br/>' +
+        '或者直接点右上角 <b>「📞 打电话」</b> 跟他实时语音聊天 🐱💖</div>';
+      box.appendChild(emp);
+      return;
+    }
+
+    chat.messages.forEach(function (m) {
+      var row = document.createElement("div");
+      row.className = "msg-row " + (m.role === "user" ? "user" : "ai");
+      var av = document.createElement("div");
+      av.className = "msg-av";
+      if (m.role === "user") renderAvatarEl(av, appear.userAvatarImg, cfg.userAvatar || "🐱");
+      else renderAvatarEl(av, appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+
+      var col = document.createElement("div");
+      col.className = "msg-col";
+
+      var parsed = splitThink(m.content);
+      var thinkText = m.reasoning || parsed.think;
+      if (thinkText && m.role !== "user") {
+        var det = document.createElement("details"); det.className = "think-box";
+        det.innerHTML = '<summary>💭 思考过程</summary><div class="think-txt"></div>';
+        det.querySelector(".think-txt").textContent = thinkText;
+        col.appendChild(det);
+      }
+      if (m.toolLogs && m.toolLogs.length) {
+        var tdet = document.createElement("details"); tdet.className = "tool-log";
+        tdet.innerHTML = '<summary>🧩 调用了 ' + m.toolLogs.length + ' 个插件工具</summary><div class="think-txt"></div>';
+        tdet.querySelector(".think-txt").textContent = m.toolLogs.map(function (l) { return "▶ " + l.name + "(" + l.args + ")\n  ↳ " + l.result; }).join("\n\n");
+        col.appendChild(tdet);
+      }
+
+      if (m.voices && m.voices.length) {
+        m.voices.forEach(function (vText) {
+          var vBar = document.createElement("button");
+          vBar.type = "button";
+          vBar.className = "voice-bar";
+          var sec = Math.max(2, Math.min(59, Math.round(vText.length / 4)));
+          vBar.innerHTML = '<span>🔊 ' + sec + '\"</span><span class="voice-waves"><span></span><span></span><span></span><span></span></span><span style="font-size:11px;opacity:0.78;margin-left:auto;">点击播放</span>';
+          vBar.onclick = function () { playQingniaoVoice(vText, vBar); };
+          col.appendChild(vBar);
+        });
+      }
+
+      var bub = document.createElement("div");
+      bub.className = "bubble";
+      var bodyText = parsed.body || (m.role === "user" ? m.content : (thinkText ? "（正在组织语言...）" : "..."));
+      if (m.role === "user") bub.textContent = bodyText;
+      else bub.innerHTML = renderSimpleMarkdown(bodyText);
+      col.appendChild(bub);
+
+      var meta = document.createElement("div"); meta.className = "msg-meta";
+      var copyBtn = document.createElement("button"); copyBtn.className = "msg-act"; copyBtn.textContent = "复制";
+      copyBtn.onclick = function () {
+        var txt = parsed.body || m.content || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { showToast("已复制 ✨"); });
+        else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast("已复制 ✨"); } catch (e) {} document.body.removeChild(ta); }
+      };
+      var speakBtn = document.createElement("button"); speakBtn.className = "msg-act"; speakBtn.textContent = "🔊 朗读";
+      speakBtn.onclick = function () { speakText(parsed.body || m.content || ""); };
+      var saveMemBtn = document.createElement("button"); saveMemBtn.className = "msg-act"; saveMemBtn.textContent = "⭐ 摘星";
+      saveMemBtn.onclick = function () {
+        var txt = (parsed.body || m.content || "").trim();
+        if (!txt) return;
+        addStarRecord(txt.slice(0, 16), txt.slice(0, 500), "聊天摘星", 0.9);
+        showToast("已摘成星星存入星河 🌌");
+      };
+      meta.appendChild(copyBtn);
+      if (m.role !== "user") meta.appendChild(speakBtn);
+      meta.appendChild(saveMemBtn);
+      col.appendChild(meta); row.appendChild(av); row.appendChild(col); box.appendChild(row);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function addStarRecord(title, content, folderPath, importance, color) {
+    var star = {
+      id: "star_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      title: String(title || "新星星"), content: String(content || ""),
+      folderPath: String(folderPath || "日常星群"), importance: Number(importance) || 0.85,
+      color: color || CANDY_COLORS[memories.length % CANDY_COLORS.length]
+    };
+    ensureStarCoords(star, memories.length);
+    memories.unshift(star); lsSet(LS_MEMS, memories);
+    renderSidebar(); renderMessages();
+    if (activeTab === "galaxy") { renderGalaxyPills(); }
+    return star;
+  }
+
+  function executePluginTool(name, argsObj) {
+    try {
+      if (name.indexOf("phone_") === 0) {
+        var nb = window.XingheNative;
+        if (!nb || !nb.isNative()) return JSON.stringify({ error: "当前在网页预览中，打包成 APK 并开启手机权限后即可使用" });
+        if (name === "phone_list_files") return nb.listFiles(argsObj.path || "");
+        if (name === "phone_read_file") return nb.readFile(argsObj.path || "");
+        if (name === "phone_write_file") return nb.writeFile(argsObj.path || "", argsObj.content || "");
+        if (name === "phone_get_screen_ui") return nb.getScreenUi();
+        if (name === "phone_tap_or_click") return argsObj.text ? nb.clickText(argsObj.text) : nb.tap(Number(argsObj.x) || 0, Number(argsObj.y) || 0);
+        if (name === "phone_swipe") return nb.swipe(Number(argsObj.x1) || 500, Number(argsObj.y1) || 1400, Number(argsObj.x2) || 500, Number(argsObj.y2) || 600, 350);
+        if (name === "phone_input_text") return nb.inputText(argsObj.text || "");
+        if (name === "phone_system_action") return argsObj.action === "open_app" ? nb.openApp(argsObj.packageName || "") : nb.pressAction(argsObj.action || "home");
+      }
+      if (name === "send_voice_message") {
+        return JSON.stringify({ ok: true, sentVoice: true, text: String(argsObj.text || "") });
+      }
+      if (name === "add_memory_star") {
+        var s = addStarRecord(argsObj.title, argsObj.content, argsObj.folderPath || "AI 摘星", argsObj.importance || 0.85);
+        return JSON.stringify({ ok: true, starId: s.id, title: s.title });
+      }
+      if (name === "write_diary") {
+        var entry = { id: "d_" + Date.now(), title: String(argsObj.title || "今天的小记"), content: String(argsObj.content || ""), mood: String(argsObj.mood || "🐱 开心"), weather: String(argsObj.weather || "☀️ 晴"), date: new Date().toLocaleString("zh-CN", { hour12: false }) };
+        diaries.unshift(entry); lsSet(LS_DIARY, diaries); renderSidebar();
+        if (activeTab === "diary") renderDiaries();
+        return JSON.stringify({ ok: true, diaryId: entry.id, title: entry.title });
+      }
+      if (name === "get_current_time") {
+        var now = new Date();
+        return JSON.stringify({ localString: now.toLocaleString("zh-CN", { hour12: false }), weekday: ["周日","周一","周二","周三","周四","周五","周六"][now.getDay()] });
+      }
+      if (name === "dice_and_tarot") {
+        if (argsObj.mode === "tarot") {
+          var cards = ["🌟 星星猫猫（正位）：灵感闪闪发光的一天！", "🌙 月亮猫猫（正位）：温柔治愈，适合早点休息。", "☀️ 太阳猫猫（正位）：元气满满，心想事成！", "🎀 恋人猫猫（正位）：和重要的人默契加倍~"];
+          return cards[Math.floor(Math.random() * cards.length)];
+        }
+        var sides = Math.max(2, Number(argsObj.sides) || 6);
+        return "🎲 掷出了 " + (Math.floor(Math.random() * sides) + 1);
+      }
+      for (var i = 0; i < plugins.length; i++) {
+        if (plugins[i].name === name && !plugins[i].builtin) {
+          var fn = new Function("args", "ctx", plugins[i].code || "return 'ok';");
+          var res = fn(argsObj || {}, { addStar: addStarRecord, now: new Date().toISOString() });
+          return typeof res === "string" ? res : JSON.stringify(res);
+        }
+      }
+      return JSON.stringify({ error: "未找到插件: " + name });
+    } catch (err) { return JSON.stringify({ error: String(err && err.message ? err.message : err) }); }
+  }
+
+  function pickRelevantMemories(query) {
+    if (!memories.length) return [];
+    var q = String(query || "").toLowerCase();
+    var scored = memories.map(function (m) {
+      var s = (Number(m.importance) || 0.5) * 2;
+      var txt = (String(m.title || "") + " " + String(m.content || "")).toLowerCase();
+      if (q.length >= 2) {
+        for (var i = 0; i < q.length - 1; i++) if (txt.indexOf(q.slice(i, i + 2)) !== -1) s += 1.2;
+      }
+      return { m: m, s: s };
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.slice(0, 12).map(function (x) { return x.m; });
+  }
+
+  async function callChatStream(apiMsgs, modelName, toolsSchema, aiMsg, onUpdate) {
+    var url = String(cfg.baseUrl || "https://api.deepseek.com/v1").replace(/\/+$/, "") + "/chat/completions";
+    var body = { model: modelName, messages: apiMsgs, stream: true };
+    if (toolsSchema && toolsSchema.length) body.tools = toolsSchema;
+    var resp = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.apiKey },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status + " " + (await resp.text()).slice(0, 120));
+    var reader = resp.body.getReader(), decoder = new TextDecoder("utf-8"), buf = "", toolCallsMap = {}, roundContent = "";
+    while (true) {
+      var chunk = await reader.read(); if (chunk.done) break;
+      buf += decoder.decode(chunk.value, { stream: true });
+      var lines = buf.split("\n"); buf = lines.pop();
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line || line.indexOf("data:") !== 0) continue;
+        var dataStr = line.slice(5).trim();
+        if (dataStr === "[DONE]") continue;
+        try {
+          var json = JSON.parse(dataStr);
+          var delta = json.choices && json.choices[0] && json.choices[0].delta;
+          if (delta) {
+            if (delta.reasoning_content) aiMsg.reasoning += delta.reasoning_content;
+            if (delta.content) { roundContent += delta.content; aiMsg.content += delta.content; }
+            if (Array.isArray(delta.tool_calls)) {
+              delta.tool_calls.forEach(function (tc) {
+                var idx = tc.index !== undefined ? tc.index : 0;
+                if (!toolCallsMap[idx]) toolCallsMap[idx] = { id: tc.id || ("call_" + Date.now() + "_" + idx), type: "function", function: { name: "", arguments: "" } };
+                if (tc.id) toolCallsMap[idx].id = tc.id;
+                if (tc.function) {
+                  if (tc.function.name) toolCallsMap[idx].function.name += tc.function.name;
+                  if (tc.function.arguments) toolCallsMap[idx].function.arguments += tc.function.arguments;
+                }
+              });
+            }
+            if (onUpdate) onUpdate();
+          }
+        } catch (e) {}
+      }
+    }
+    return { content: roundContent, toolCalls: Object.keys(toolCallsMap).sort().map(function (k) { return toolCallsMap[k]; }) };
+  }
+
+  async function sendTextCore(text, onStreamUpdate) {
+    if (isSending || !text) return null;
+    if (!cfg.apiKey) { showToast("请先去「⚙️ 设置」填入 API Key 哦 🐱"); switchTab("settings"); return null; }
+    var chat = getActiveChat();
+    if (!chat.messages.length) chat.title = text.slice(0, 16);
+    chat.messages.push({ role: "user", content: text });
+    lsSet(LS_CHATS, chats);
+
+    var aiMsg = { role: "assistant", content: "", reasoning: "", toolLogs: [], voices: [] };
+    chat.messages.push(aiMsg);
+    isSending = true;
+    document.getElementById("sendBtn").disabled = true;
+    renderAll();
+
+    var p = chat.persona || {};
+    var modelName = p.model || cfg.model || "deepseek-chat";
+    var sysPrompt = cfg.systemPrompt || "你是温柔的 AI 伴侣。";
+    if (p.aiName) sysPrompt += "\n你的名字是：" + p.aiName;
+    if (p.systemPrompt) sysPrompt += "\n\n【当前窗口专属设定】\n" + p.systemPrompt;
+    var relMems = pickRelevantMemories(text);
+    if (relMems.length) {
+      sysPrompt += "\n\n【关于用户的长期记忆参考】\n" + relMems.map(function (m) { return "- " + (m.title ? (m.title + "：") : "") + m.content; }).join("\n");
+    }
+    var apiMsgs = [{ role: "system", content: sysPrompt }].concat(
+      chat.messages.slice(0, -1).slice(-20).map(function (m) { return { role: m.role === "user" ? "user" : "assistant", content: splitThink(m.content).body || m.content }; })
+    );
+    var toolsSchema = plugins.filter(function (pl) { return pl.enabled; }).map(function (pl) {
+      return { type: "function", function: { name: pl.name, description: pl.description || pl.title, parameters: pl.parameters || { type: "object", properties: {} } } };
+    });
+
+    try {
+      for (var round = 0; round < 5; round++) {
+        var res = await callChatStream(apiMsgs, modelName, toolsSchema, aiMsg, function () {
+          renderMessages();
+          if (onStreamUpdate) onStreamUpdate(splitThink(aiMsg.content).body || aiMsg.content);
+        });
+        if (!res.toolCalls || !res.toolCalls.length) break;
+        apiMsgs.push({ role: "assistant", content: res.content || null, tool_calls: res.toolCalls });
+        for (var t = 0; t < res.toolCalls.length; t++) {
+          var tc = res.toolCalls[t], parsedArgs = {};
+          try { parsedArgs = JSON.parse(tc.function.arguments || "{}"); } catch (e) {}
+          if (tc.function.name === "send_voice_message" && parsedArgs.text) { aiMsg.voices.push(String(parsedArgs.text)); }
+          var out = executePluginTool(tc.function.name, parsedArgs);
+          aiMsg.toolLogs.push({ name: tc.function.name, args: tc.function.arguments || "{}", result: out });
+          apiMsgs.push({ role: "tool", tool_call_id: tc.id, content: out });
+        }
+        renderMessages();
+      }
+      if (!aiMsg.content && !aiMsg.reasoning) aiMsg.content = "（已完成操作 ✨）";
+    } catch (err) {
+      aiMsg.content = "⚠️ 请求出错啦：" + String(err && err.message ? err.message : err);
+    } finally {
+      isSending = false;
+      document.getElementById("sendBtn").disabled = false;
+      lsSet(LS_CHATS, chats);
+      renderAll();
+    }
+    return splitThink(aiMsg.content).body || aiMsg.content;
+  }
+
+  var lastUserActTs = lsGet("xjy_last_act_ts", Date.now());
+  function markUserActive() { lastUserActTs = Date.now(); lsSet("xjy_last_act_ts", lastUserActTs); }
+  setInterval(function () {
+    if (!cfg.wakeEnabled || !cfg.apiKey || isSending) return;
+    var waitMs = Math.max(1, Number(cfg.wakeMins) || 30) * 60000;
+    if (Date.now() - lastUserActTs >= waitMs) {
+      markUserActive();
+      var cue = cfg.wakePrompt || "用户一段时间没说话了，请温柔主动打个招呼。";
+      sendTextCore("（系统自动唤醒：" + cue + "）");
+      showToast("✨ " + (cfg.aiName || "TA") + " 主动给你发消息啦");
+    }
+  }, 15000);
+
+  function sendMessage() {
+    markUserActive();
+    var inp = document.getElementById("msgInput");
+    var text = (inp.value || "").trim();
+    if (!text) return;
+    inp.value = ""; inp.style.height = "auto";
+    sendTextCore(text);
+  }
+
+  // ================= Voice Call (Qingniao Lingxi: Emotion Ear + Barge-In + Summary) =================
+  var callTimer = null, callSeconds = 0, callIdleSeconds = 0, ttsEnabled = true, speechRec = null, callTranscripts = [];
+  var currentAudioObj = null;
+
+  async function playQingniaoVoice(text, btnEl) {
+    var clean = String(text || "").replace(/[*#`]/g, "").trim().slice(0, 600);
+    if (!clean) return;
+    if (currentAudioObj) { try { currentAudioObj.pause(); } catch (e) {} currentAudioObj = null; }
+    if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (btnEl) btnEl.classList.add("playing");
+
+    if (cfg.ttsMode && cfg.ttsMode !== "browser" && cfg.ttsUrl && cfg.ttsKey) {
+      try {
+        var headers = { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.ttsKey.trim() };
+        var bodyObj = { model: cfg.ttsModel || "FunAudioLLM/CosyVoice2-0.5B", input: clean, voice: cfg.ttsVoice || "FunAudioLLM/CosyVoice2-0.5B:alex", speed: Number(cfg.voiceRate) || 1.0 };
+        var resp = await fetch(cfg.ttsUrl.trim(), { method: "POST", headers: headers, body: JSON.stringify(bodyObj) });
+        if (!resp.ok) throw new Error("TTS HTTP " + resp.status);
+        var blob = await resp.blob();
+        var url = URL.createObjectURL(blob);
+        var audio = new Audio(url);
+        currentAudioObj = audio;
+        audio.onended = function () { if (btnEl) btnEl.classList.remove("playing"); URL.revokeObjectURL(url); };
+        audio.onerror = function () { if (btnEl) btnEl.classList.remove("playing"); };
+        await audio.play();
+        return;
+      } catch (err) {
+        showToast("语音 API 播放失败，已切换系统语音：" + err.message);
+      }
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = "zh-CN";
+        u.rate = Number(cfg.voiceRate) || 1.0;
+        u.pitch = Number(cfg.voicePitch) || 1.1;
+        u.onend = function () { if (btnEl) btnEl.classList.remove("playing"); };
+        u.onerror = function () { if (btnEl) btnEl.classList.remove("playing"); };
+        window.speechSynthesis.speak(u);
+      } catch (e) { if (btnEl) btnEl.classList.remove("playing"); }
+    } else if (btnEl) {
+      btnEl.classList.remove("playing");
+    }
+  }
+  function speakText(text) { playQingniaoVoice(text, null); }
+
+  function detectEmotionTag(txt) {
+    var t = String(txt || "");
+    if (/[哭泪呜委屈难过唉烦累]/.test(t)) return "😿 语气有些低落/委屈，请格外温柔轻声安慰";
+    if (/[气哼讨厌烦死了]/.test(t)) return "😾 语气带点小脾气，请顺毛哄一哄";
+    if (/[哈嘻开心太棒爱你喜欢猫]/.test(t)) return "🐱 语气雀跃开心，请用同样欢快宠溺的语气回应";
+    if (/[困睡晚安累]/.test(t)) return "🌙 语气有些困倦，请放慢语速轻声哄睡";
+    return "✨ 语气自然放松，保持温柔亲近的电话陪伴感";
+  }
+
+  function updateCallClock() {
+    var m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+    var s = String(callSeconds % 60).padStart(2, "0");
+    document.getElementById("callStatus").textContent = "通话中 · " + m + ":" + s;
+  }
+
+  document.getElementById("callBtn").onclick = function () {
+    if (!cfg.apiKey) { showToast("请先去设置里填好 API Key 再打电话哦 📞"); switchTab("settings"); return; }
+    var p = (getActiveChat().persona) || {};
+    document.getElementById("callAiName").textContent = p.aiName || cfg.aiName || "小鲸鱼";
+    renderAvatarEl(document.getElementById("callAvBox"), appear.aiAvatarImg, cfg.aiAvatar || "🐋");
+    callSeconds = 0; callIdleSeconds = 0; callTranscripts = []; updateCallClock();
+    document.getElementById("callEarBadge").textContent = (cfg.earEnabled !== false)
+      ? "🎧 情绪耳朵已开启 · 随时可开口打断"
+      : "🎧 情绪耳朵已关闭";
+    clearInterval(callTimer);
+    callTimer = setInterval(function () {
+      callSeconds++; callIdleSeconds++; updateCallClock();
+      if (cfg.proactiveCall !== false && callIdleSeconds === 60 && !isSending) {
+        callIdleSeconds = 0;
+        handleCallTurn("（用户已经安静了 60 秒，请轻声自然地关心或找个小话题唤一声）", true);
+      }
+    }, 1000);
+    document.getElementById("callSubBox").textContent = "接通啦～ 点「🎙️ 点击说话」或直接打字，说话时可随时打断我 ✨";
+    document.getElementById("callMask").classList.add("open");
+  };
+
+  document.getElementById("callHangupBtn").onclick = function () {
+    clearInterval(callTimer);
+    if (currentAudioObj) { try { currentAudioObj.pause(); } catch (e) {} currentAudioObj = null; }
+    if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (speechRec) try { speechRec.stop(); } catch (e) {}
+    document.getElementById("callMask").classList.remove("open");
+    if (cfg.proactiveCall !== false && callTranscripts.length) {
+      var chat = getActiveChat();
+      var summaryTxt = "📞 **灵犀通话纪要**（时长 " + Math.floor(callSeconds / 60) + "分" + (callSeconds % 60) + "秒）\n" + callTranscripts.slice(-6).join("\n");
+      chat.messages.push({ role: "assistant", content: summaryTxt, reasoning: "", toolLogs: [], voices: [] });
+      lsSet(LS_CHATS, chats); renderAll();
+    }
+    showToast("通话已结束 📞");
+  };
+
+  document.getElementById("callMuteTtsBtn").onclick = function () {
+    ttsEnabled = !ttsEnabled;
+    this.textContent = ttsEnabled ? "🔊 朗读：开" : "🔇 朗读：关";
+    if (!ttsEnabled) {
+      if (currentAudioObj) { try { currentAudioObj.pause(); } catch (e) {} }
+      if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  };
+
+  async function handleCallTurn(userText, isSystemCue) {
+    if (!userText) return;
+    callIdleSeconds = 0;
+    // Barge-in: stop previous playback immediately
+    if (currentAudioObj) { try { currentAudioObj.pause(); } catch (e) {} currentAudioObj = null; }
+    if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+
+    var sub = document.getElementById("callSubBox");
+    var earHint = "";
+    if (cfg.earEnabled !== false && !isSystemCue) {
+      var emo = detectEmotionTag(userText);
+      document.getElementById("callEarBadge").textContent = "🎧 情绪耳朵：" + emo.slice(0, 18);
+      earHint = "\n\n【青鸟灵犀·后台隐藏情绪感知】" + emo + "（回复控制在适合电话口语的自然长度）";
+    }
+    if (!isSystemCue) {
+      callTranscripts.push("我：" + userText);
+      sub.textContent = "你：" + userText + "\n\n（他正在思考...）";
+    }
+    var reply = await sendTextCore(userText + earHint, function (partial) { sub.textContent = partial || "..."; });
+    if (reply) {
+      callTranscripts.push((cfg.aiName || "TA") + "：" + reply.slice(0, 80));
+      sub.textContent = reply;
+      if (ttsEnabled) speakText(reply);
+    }
+  }
+
+  document.getElementById("callSendTextBtn").onclick = function () {
+    var inp = document.getElementById("callTextInp"), t = (inp.value || "").trim();
+    if (!t) return; inp.value = ""; handleCallTurn(t, false);
+  };
+  document.getElementById("callTextInp").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("callSendTextBtn").click(); }
+  });
+  document.getElementById("callMicBtn").onclick = function () {
+    // Barge-in on mic tap
+    if (currentAudioObj) { try { currentAudioObj.pause(); } catch (e) {} currentAudioObj = null; }
+    if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast("当前浏览器不支持语音识别，可以在上面打字跟他说 🐱"); return; }
+    var btn = this;
+    if (speechRec) { try { speechRec.stop(); } catch (e) {} speechRec = null; btn.classList.remove("mic-active"); btn.textContent = "🎙️ 点击说话"; return; }
+    speechRec = new SR(); speechRec.lang = "zh-CN"; speechRec.interimResults = false;
+    btn.classList.add("mic-active"); btn.textContent = "🛑 正在听... (点停止)";
+    speechRec.onresult = function (ev) {
+      var transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+      if (transcript) handleCallTurn(transcript, false);
+    };
+    speechRec.onerror = function () { showToast("没听清，可以再试一次或打字哦 🐱"); };
+    speechRec.onend = function () { speechRec = null; btn.classList.remove("mic-active"); btn.textContent = "🎙️ 点击说话"; };
+    speechRec.start();
+  };
+
+  // Summarize chat into a Star
+  document.getElementById("summarizeStarBtn").onclick = async function () {
+    var chat = getActiveChat();
+    if (!chat.messages || !chat.messages.length) { showToast("当前对话还是空的哦 🐱"); return; }
+    var recent = chat.messages.slice(-12).map(function (m) {
+      return (m.role === "user" ? (cfg.userName || "我") : (cfg.aiName || "AI")) + "：" + (splitThink(m.content).body || m.content);
+    }).join("\n");
+    if (!cfg.apiKey) { addStarRecord(chat.title || "对话摘星", recent.slice(0, 360), "对话回忆", 0.88); showToast("已摘成星星 ✨"); return; }
+    showToast("正在提炼星星记忆... ✨");
+    try {
+      var url = String(cfg.baseUrl || "https://api.deepseek.com/v1").replace(/\/+$/, "") + "/chat/completions";
+      var resp = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.apiKey },
+        body: JSON.stringify({ model: cfg.model || "deepseek-chat", messages: [{ role: "system", content: "把对话总结成一条简短温暖的长期记忆，严格返回 JSON：{\"title\":\"10字内标题\",\"content\":\"100字内核心记忆\",\"folderPath\":\"星座分类\"}" }, { role: "user", content: recent }] })
+      });
+      var data = await resp.json();
+      var raw = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "";
+      var m = raw.match(/\{[\s\S]*\}/);
+      if (m) { var obj = JSON.parse(m[0]); addStarRecord(obj.title || chat.title, obj.content || recent.slice(0, 200), obj.folderPath || "对话回忆", 0.92); showToast("总结摘星成功 🌌"); return; }
+    } catch (e) {}
+    addStarRecord(chat.title || "对话摘星", recent.slice(0, 320), "对话回忆", 0.85); showToast("已存入星河 🌌");
+  };
+
+  // ================= Upgraded Dreamy Star-Map Engine =================
+  function ensureStarCoords(m, idx) {
+    if (typeof m.x === "number" && typeof m.y === "number" && !isNaN(m.x) && !isNaN(m.y)) return;
+    var folder = m.folderPath || "未分类星群";
+    var hash = 0;
+    for (var i = 0; i < folder.length; i++) hash = (hash * 31 + folder.charCodeAt(i)) % 360;
+    var baseAngle = (hash / 360) * Math.PI * 2;
+    var baseR = folder === "星河指南" ? 0 : (150 + (hash % 120));
+    var a = (idx * 2.39996) % (Math.PI * 2), r = 40 + (idx % 6) * 24;
+    m.x = Math.round(Math.cos(baseAngle) * baseR + Math.cos(a) * r);
+    m.y = Math.round(Math.sin(baseAngle) * baseR + Math.sin(a) * r);
+    if (!m.color) m.color = CANDY_COLORS[Math.abs(hash + idx) % CANDY_COLORS.length];
+  }
+  function normalizeAllStars() { for (var i = 0; i < memories.length; i++) ensureStarCoords(memories[i], i); }
+
+  function initBgStars() {
+    bgStars = [];
+    for (var i = 0; i < 120; i++) {
+      bgStars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, phase: Math.random() * Math.PI * 2, speed: 0.015 + Math.random() * 0.03 });
+    }
+  }
+  initBgStars();
+
+  function resizeGalaxyCanvas() {
+    var cv = document.getElementById("galaxyCanvas"), box = cv.parentElement;
+    if (!box) return;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = (box.clientWidth || 600) * dpr;
+    cv.height = (box.clientHeight || 420) * dpr;
+  }
+
+  function getFilteredStars() {
+    var q = galaxyQuery.toLowerCase();
+    return memories.filter(function (m) {
+      if (activeFolderFilter !== "ALL" && (m.folderPath || "未分类星群") !== activeFolderFilter) return false;
+      if (q && (String(m.title || "") + " " + String(m.content || "")).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderGalaxyPills() {
+    var folders = {};
+    memories.forEach(function (m) { var f = m.folderPath || "未分类星群"; folders[f] = (folders[f] || 0) + 1; });
+    var box = document.getElementById("galaxyPills");
+    box.innerHTML = "";
+    var allBtn = document.createElement("button");
+    allBtn.className = "g-pill" + (activeFolderFilter === "ALL" ? " active" : "");
+    allBtn.textContent = "✨ 全部 (" + memories.length + ")";
+    allBtn.onclick = function () { activeFolderFilter = "ALL"; renderGalaxyPills(); };
+    box.appendChild(allBtn);
+    Object.keys(folders).forEach(function (f) {
+      var btn = document.createElement("button");
+      btn.className = "g-pill" + (activeFolderFilter === f ? " active" : "");
+      btn.textContent = "✦ " + f + " (" + folders[f] + ")";
+      btn.onclick = function () { activeFolderFilter = f; renderGalaxyPills(); };
+      box.appendChild(btn);
+    });
+  }
+
+  function drawGemStar(ctx, x, y, r, color, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    var scale = 0.85 + pulse * 0.08;
+    ctx.scale(scale, scale);
+
+    // 1. Soft pastel outer aura
+    var auraR = r * 2.5;
+    var grad = ctx.createRadialGradient(0, 0, 0, 0, 0, auraR);
+    grad.addColorStop(0, "rgba(255,255,255,0.92)");
+    grad.addColorStop(0.24, color + "BB");
+    grad.addColorStop(0.58, color + "2E");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+    // 2. Delicate diagonal shimmer rays
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.lineWidth = 0.9;
+    var diag = r * 0.92;
+    ctx.beginPath();
+    ctx.moveTo(-diag, -diag); ctx.lineTo(diag, diag);
+    ctx.moveTo(diag, -diag); ctx.lineTo(-diag, diag);
+    ctx.stroke();
+
+    // 3. Jewelry-like curved concave 4-point diamond star
+    var outer = r * 1.55;
+    var waist = r * 0.22;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    for (var i = 0; i < 4; i++) {
+      var a0 = (i * Math.PI) / 2;
+      var aMid = a0 + Math.PI / 4;
+      var aNext = a0 + Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * outer, Math.sin(a0) * outer);
+      ctx.quadraticCurveTo(
+        Math.cos(aMid) * waist, Math.sin(aMid) * waist,
+        Math.cos(aNext) * outer, Math.sin(aNext) * outer
+      );
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 4. Pastel crystal center gem
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(1.8, r * 0.24), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(-r * 0.06, -r * 0.06, Math.max(0.8, r * 0.1), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFolderBadge(ctx, x, y, text) {
+    ctx.save();
+    ctx.font = "600 10.5px sans-serif";
+    var tw = ctx.measureText(text).width;
+    var pw = tw + 18, ph = 20, rx = x - pw / 2, ry = y - ph / 2;
+    ctx.fillStyle = "rgba(32, 28, 68, 0.56)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(rx, ry, pw, ph, 10) : ctx.rect(rx, ry, pw, ph);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#F5F3FF";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  var starAnimTime = 0;
+  function drawGalaxy() {
+    if (activeTab !== "galaxy") return;
+    starAnimTime += 0.03;
+    normalizeAllStars();
+    var cv = document.getElementById("galaxyCanvas"), ctx = cv.getContext("2d");
+    var dpr = window.devicePixelRatio || 1, w = cv.width / dpr, h = cv.height / dpr;
+
+    ctx.save(); ctx.scale(dpr, dpr);
+
+    // Pastel Twilight Sky matching 1000073499
+    var sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#6E4D7B");
+    sky.addColorStop(0.45, "#474A87");
+    sky.addColorStop(1, "#354E8A");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+    // Soft atmospheric nebula mist
+    var mist = ctx.createRadialGradient(w * 0.5, h * 0.52, 20, w * 0.5, h * 0.52, Math.max(w, h) * 0.6);
+    mist.addColorStop(0, "rgba(186, 175, 245, 0.14)");
+    mist.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = mist; ctx.fillRect(0, 0, w, h);
+
+    // Subtle astrolabe orbital rings
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
+    ctx.lineWidth = 1;
+    [0.24, 0.38, 0.54].forEach(function (rr) {
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.54, Math.min(w, h) * rr, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Background pinpoint stardust
+    bgStars.forEach(function (bs) {
+      bs.phase += bs.speed;
+      var a = 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(bs.phase));
+      ctx.fillStyle = "rgba(255, 248, 255, " + a.toFixed(2) + ")";
+      ctx.beginPath(); ctx.arc(bs.x * w, bs.y * h, bs.r * 0.85, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Bottom-left pastel ringed planet
+    ctx.save(); ctx.translate(w * 0.14, h * 0.77);
+    var pGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 14);
+    pGrad.addColorStop(0, "#FCE7F3"); pGrad.addColorStop(1, "#D8B4FE");
+    ctx.fillStyle = pGrad; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, 24, 6, -0.35, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Top-right crisp white crescent moon
+    ctx.save(); ctx.translate(w * 0.84, h * 0.27);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(255,255,255,0.45)";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0.45, Math.PI * 2 - 1.15, false);
+    ctx.arc(7, -5, 13, Math.PI * 2 - 1.45, 0.75, true);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Occasional meteor
+    if (!meteor.active && Math.random() < 0.008) meteor = { active: true, x: Math.random() * w * 0.65, y: Math.random() * h * 0.3, vx: 6, vy: 3.5, life: 34 };
+    if (meteor.active) {
+      ctx.strokeStyle = "rgba(255, 255, 255, " + (meteor.life / 34).toFixed(2) + ")";
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(meteor.x, meteor.y); ctx.lineTo(meteor.x - meteor.vx * 5, meteor.y - meteor.vy * 5); ctx.stroke();
+      meteor.x += meteor.vx; meteor.y += meteor.vy; meteor.life--;
+      if (meteor.life <= 0) meteor.active = false;
+    }
+
+    ctx.translate(w / 2 + cam.x, h / 2 + cam.y);
+    ctx.scale(cam.zoom, cam.zoom);
+
+    var stars = getFilteredStars(), starById = {}, byFolder = {};
+    stars.forEach(function (st) {
+      starById[st.id] = st;
+      var fn = st.folderPath || "未分类星群";
+      if (!byFolder[fn]) byFolder[fn] = [];
+      byFolder[fn].push(st);
+    });
+
+    // Ultra-fine constellation lines
+    ctx.lineWidth = 0.85 / cam.zoom;
+    Object.keys(byFolder).forEach(function (fn) {
+      var arr = byFolder[fn];
+      if (arr.length >= 2) {
+        ctx.strokeStyle = "rgba(226, 232, 255, 0.36)";
+        ctx.beginPath(); ctx.moveTo(arr[0].x, arr[0].y);
+        for (var k = 1; k < arr.length; k++) ctx.lineTo(arr[k].x, arr[k].y);
+        ctx.stroke();
+      }
+    });
+
+    ctx.strokeStyle = "rgba(244, 143, 177, 0.4)";
+    links.forEach(function (lk) {
+      var a = starById[lk.sourceId], b = starById[lk.targetId];
+      if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    });
+
+    // Stars (show title only when zoomed in >= 1.25 so overview stays clean & airy!)
+    stars.forEach(function (star, idx) {
+      var rad = 6 + (Number(star.importance) || 0.7) * 5;
+      var pulse = Math.sin(starAnimTime + idx * 0.9);
+      drawGemStar(ctx, star.x, star.y, rad, star.color || "#FFB7D5", pulse);
+      if (cam.zoom >= 1.25) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.font = "500 " + (10 / cam.zoom) + "px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(star.title || "记忆").slice(0, 10), star.x, star.y + 12 / cam.zoom);
+      }
+    });
+
+    // Constellation frosted pills (✦ 分组 · 数量)
+    Object.keys(byFolder).forEach(function (fn) {
+      var arr = byFolder[fn];
+      var cx = 0, cy = 0; arr.forEach(function (c) { cx += c.x; cy += c.y; }); cx /= arr.length; cy /= arr.length;
+      ctx.save();
+      ctx.translate(cx, cy - 16 / cam.zoom);
+      ctx.scale(1 / cam.zoom, 1 / cam.zoom);
+      drawFolderBadge(ctx, 0, 0, "✦ " + fn + " · " + arr.length);
+      ctx.restore();
+    });
+
+    ctx.restore();
+    requestAnimationFrame(drawGalaxy);
+  }
+
+  function screenToWorld(clientX, clientY) {
+    var rect = document.getElementById("galaxyCanvas").getBoundingClientRect();
+    return { x: (clientX - rect.left - rect.width / 2 - cam.x) / cam.zoom, y: (clientY - rect.top - rect.height / 2 - cam.y) / cam.zoom };
+  }
+  function findStarAt(wx, wy) {
+    var stars = getFilteredStars(), hitR = 24 / cam.zoom;
+    for (var i = stars.length - 1; i >= 0; i--) {
+      var dx = stars[i].x - wx, dy = stars[i].y - wy;
+      if (dx * dx + dy * dy <= hitR * hitR) return stars[i];
+    }
+    return null;
+  }
+
+  var gCanvas = document.getElementById("galaxyCanvas");
+  var pinchDist0 = 0, pinchZoom0 = 1, isPinching = false;
+  gCanvas.addEventListener("touchstart", function (e) {
+    if (e.touches && e.touches.length === 2) {
+      isPinching = true;
+      draggingCam = false;
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchDist0 = Math.hypot(dx, dy) || 1;
+      pinchZoom0 = cam.zoom;
+    }
+  }, { passive: true });
+  gCanvas.addEventListener("touchmove", function (e) {
+    if (isPinching && e.touches && e.touches.length === 2) {
+      e.preventDefault();
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      var dist = Math.hypot(dx, dy) || pinchDist0;
+      cam.zoom = Math.max(0.35, Math.min(3.5, pinchZoom0 * (dist / pinchDist0)));
+    }
+  }, { passive: false });
+  gCanvas.addEventListener("touchend", function (e) {
+    if (!e.touches || e.touches.length < 2) {
+      setTimeout(function () { isPinching = false; }, 60);
+    }
+  });
+  gCanvas.addEventListener("pointerdown", function (e) {
+    if (isPinching) return;
+    pointerMoved = false; var wpt = screenToWorld(e.clientX, e.clientY);
+    if (movingStarId) {
+      draggingStar = true;
+      memories.forEach(function (m) { if (m.id === movingStarId) { m.x = Math.round(wpt.x); m.y = Math.round(wpt.y); } });
+      return;
+    }
+    draggingCam = true; dragStart = { x: e.clientX, y: e.clientY, camX: cam.x, camY: cam.y };
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (draggingStar && movingStarId) {
+      pointerMoved = true; var wpt = screenToWorld(e.clientX, e.clientY);
+      memories.forEach(function (m) { if (m.id === movingStarId) { m.x = Math.round(wpt.x); m.y = Math.round(wpt.y); } });
+      return;
+    }
+    if (!draggingCam || isPinching) return;
+    var dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) pointerMoved = true;
+    cam.x = dragStart.camX + dx; cam.y = dragStart.camY + dy;
+  });
+  window.addEventListener("pointerup", function (e) {
+    if (draggingStar && movingStarId) {
+      draggingStar = false; movingStarId = null; gCanvas.classList.remove("moving-star");
+      document.getElementById("galaxyHint").textContent = "点击星星查看/编辑 · 拖拽空白处平移";
+      lsSet(LS_MEMS, memories); showToast("星星位置已更新 ✨"); return;
+    }
+    if (draggingCam) {
+      draggingCam = false;
+      if (!pointerMoved && !isPinching && activeTab === "galaxy") {
+        var hit = findStarAt(screenToWorld(e.clientX, e.clientY).x, screenToWorld(e.clientX, e.clientY).y);
+        if (hit) openStarModal(hit);
+      }
+    }
+  });
+  gCanvas.addEventListener("wheel", function (e) { e.preventDefault(); cam.zoom = Math.max(0.35, Math.min(2.8, cam.zoom * (e.deltaY < 0 ? 1.12 : 0.9))); }, { passive: false });
+  document.getElementById("zoomInBtn").onclick = function () { cam.zoom = Math.min(2.8, cam.zoom * 1.2); };
+  document.getElementById("zoomOutBtn").onclick = function () { cam.zoom = Math.max(0.35, cam.zoom * 0.85); };
+  document.getElementById("zoomResetBtn").onclick = function () { cam = { x: 0, y: 0, zoom: 1 }; };
+  document.getElementById("galaxySearch").addEventListener("input", function () { galaxyQuery = this.value || ""; });
+
+  function renderColorDots() {
+    var row = document.getElementById("starColorRow"); row.innerHTML = "";
+    CANDY_COLORS.forEach(function (c) {
+      var dot = document.createElement("button"); dot.type = "button";
+      dot.className = "c-dot" + (selectedStarColor === c ? " active" : ""); dot.style.background = c;
+      dot.onclick = function () { selectedStarColor = c; renderColorDots(); };
+      row.appendChild(dot);
+    });
+  }
+  function openStarModal(star) {
+    editingStarId = star ? star.id : null;
+    document.getElementById("starModalTitle").textContent = star ? "🌟 编辑记忆星" : "✨ 摘下一颗新星星";
+    document.getElementById("starTitleInp").value = star ? (star.title || "") : "";
+    document.getElementById("starFolderInp").value = star ? (star.folderPath || "") : "日常约定";
+    document.getElementById("starImpInp").value = star ? (star.importance || 0.8) : 0.9;
+    document.getElementById("starContentInp").value = star ? (star.content || "") : "";
+    selectedStarColor = (star && star.color) ? star.color : CANDY_COLORS[0];
+    document.getElementById("starDelBtn").style.display = star ? "inline-flex" : "none";
+    document.getElementById("starMoveBtn").style.display = star ? "inline-flex" : "none";
+    renderColorDots(); document.getElementById("starMask").classList.add("open");
+  }
+  document.getElementById("openPickStarBtn").onclick = function () { openStarModal(null); };
+  document.getElementById("starCloseBtn").onclick = function () { document.getElementById("starMask").classList.remove("open"); };
+  document.getElementById("starSaveBtn").onclick = function () {
+    var title = document.getElementById("starTitleInp").value.trim() || "未命名星星";
+    var folder = document.getElementById("starFolderInp").value.trim() || "日常星群";
+    var imp = Math.max(0.1, Math.min(1, Number(document.getElementById("starImpInp").value) || 0.8));
+    var content = document.getElementById("starContentInp").value.trim();
+    if (editingStarId) {
+      memories.forEach(function (m) { if (m.id === editingStarId) { m.title = title; m.folderPath = folder; m.importance = imp; m.content = content; m.color = selectedStarColor; } });
+      lsSet(LS_MEMS, memories); showToast("星星已更新 ✨");
+    } else { addStarRecord(title, content, folder, imp, selectedStarColor); showToast("成功摘下一颗新星星 🌟"); }
+    document.getElementById("starMask").classList.remove("open"); renderSidebar(); renderMessages(); renderGalaxyPills();
+  };
+  document.getElementById("starDelBtn").onclick = function () {
+    var id = editingStarId; document.getElementById("starMask").classList.remove("open");
+    openConfirm("删除这颗星星", "确定要把这颗记忆星移除吗？", function () {
+      memories = memories.filter(function (x) { return x.id !== id; });
+      lsSet(LS_MEMS, memories); renderSidebar(); renderMessages(); renderGalaxyPills();
+    });
+  };
+  document.getElementById("starMoveBtn").onclick = function () {
+    movingStarId = editingStarId; document.getElementById("starMask").classList.remove("open");
+    gCanvas.classList.add("moving-star"); document.getElementById("galaxyHint").textContent = "📍 请在星图上点击或拖动，把星星放到新位置";
+  };
+
+  // ================= Plugins & Diary =================
+  function renderPlugins() {
+    var grid = document.getElementById("pluginGrid"); grid.innerHTML = "";
+    plugins.forEach(function (pl) {
+      var card = document.createElement("div"); card.className = "plugin-card";
+      var top = document.createElement("div");
+      top.style.display = "flex"; top.style.justifyContent = "space-between"; top.style.alignItems = "center"; top.style.gap = "8px";
+      var title = document.createElement("div");
+      title.innerHTML = '<b>' + String(pl.title || pl.name).replace(/</g, "&lt;") + '</b><div style="font-size:11px;color:var(--muted);">' + String(pl.name).replace(/</g, "&lt;") + (pl.builtin ? " · 内置" : " · 自定义 JS") + '</div>';
+      var sw = document.createElement("button"); sw.className = "switch" + (pl.enabled ? " on" : "");
+      sw.onclick = function () { pl.enabled = !pl.enabled; lsSet(LS_PLUGINS, plugins); renderPlugins(); renderSidebar(); renderMessages(); };
+      top.appendChild(title); top.appendChild(sw);
+      var desc = document.createElement("div"); desc.style.fontSize = "12px"; desc.style.color = "var(--muted)"; desc.textContent = pl.description || "";
+      card.appendChild(top); card.appendChild(desc);
+      if (!pl.builtin) {
+        var row = document.createElement("div"); row.style.display = "flex"; row.style.gap = "6px"; row.style.marginTop = "auto";
+        var ed = document.createElement("button"); ed.className = "icon-btn sm"; ed.textContent = "✏️ 编辑"; ed.onclick = function () { openPluginModal(pl); };
+        var del = document.createElement("button"); del.className = "icon-btn danger sm"; del.textContent = "删除";
+        del.onclick = function () { openConfirm("删除插件", "确定删除「" + pl.title + "」吗？", function () { plugins = plugins.filter(function (x) { return x.id !== pl.id; }); lsSet(LS_PLUGINS, plugins); renderPlugins(); renderSidebar(); }); };
+        row.appendChild(ed); row.appendChild(del); card.appendChild(row);
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function openPluginModal(pl) {
+    editingPluginId = pl ? pl.id : null;
+    document.getElementById("pluginModalTitle").textContent = pl ? "✏️ 编辑 JS 插件" : "🧩 新建自定义 JS 插件";
+    document.getElementById("plgNameInp").value = pl ? pl.name : "lucky_cat_quote";
+    document.getElementById("plgTitleInp").value = pl ? pl.title : "🐾 猫猫签文";
+    document.getElementById("plgDescInp").value = pl ? pl.description : "当用户想抽一条猫猫鼓励签文时调用";
+    document.getElementById("plgSchemaInp").value = JSON.stringify(pl ? pl.parameters : { type: "object", properties: { topic: { type: "string" } } }, null, 2);
+    document.getElementById("plgCodeInp").value = pl ? (pl.code || "") : 'return "【" + (args.topic || "今日") + "】今天也要开心喵 ✨";';
+    document.getElementById("plgTestOut").style.display = "none";
+    document.getElementById("pluginMask").classList.add("open");
+  }
+  document.getElementById("newPluginBtn").onclick = function () { openPluginModal(null); };
+  document.getElementById("plgCancelBtn").onclick = function () { document.getElementById("pluginMask").classList.remove("open"); };
+  document.getElementById("plgTestBtn").onclick = function () {
+    var outEl = document.getElementById("plgTestOut"); outEl.style.display = "block";
+    try {
+      var fn = new Function("args", "ctx", document.getElementById("plgCodeInp").value);
+      var res = fn({ topic: "测试" }, { addStar: addStarRecord, now: new Date().toISOString() });
+      outEl.textContent = "✅ 运行结果：\n" + (typeof res === "string" ? res : JSON.stringify(res, null, 2));
+    } catch (e) { outEl.textContent = "❌ 报错：" + e.message; }
+  };
+  document.getElementById("plgSaveBtn").onclick = function () {
+    var name = document.getElementById("plgNameInp").value.trim().replace(/[^a-zA-Z0-9_]/g, "_");
+    var title = document.getElementById("plgTitleInp").value.trim() || name;
+    var desc = document.getElementById("plgDescInp").value.trim();
+    var schemaObj = { type: "object", properties: {} };
+    try { schemaObj = JSON.parse(document.getElementById("plgSchemaInp").value || "{}"); } catch (e) { showToast("Schema JSON 格式有误"); return; }
+    var code = document.getElementById("plgCodeInp").value;
+    if (!name) { showToast("请填写英文函数名"); return; }
+    if (editingPluginId) {
+      plugins.forEach(function (p) { if (p.id === editingPluginId) { p.name = name; p.title = title; p.description = desc; p.parameters = schemaObj; p.code = code; } });
+    } else {
+      plugins.push({ id: "plg_" + Date.now(), name: name, title: title, description: desc, builtin: false, enabled: true, parameters: schemaObj, code: code });
+    }
+    lsSet(LS_PLUGINS, plugins); document.getElementById("pluginMask").classList.remove("open"); renderPlugins(); renderSidebar(); renderMessages(); showToast("插件已保存 🧩");
+  };
+  document.getElementById("exportPluginsBtn").onclick = function () {
+    var blob = new Blob([JSON.stringify(plugins.filter(function (p) { return !p.builtin; }), null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "xinghe_plugins.json"; a.click(); showToast("已导出插件 🧩");
+  };
+  document.getElementById("importPluginFile").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var arr = JSON.parse(String(r.result || "[]")); if (!Array.isArray(arr)) arr = [arr];
+        var cnt = 0;
+        arr.forEach(function (p) { if (p && p.name) { plugins.push({ id: "plg_" + Date.now() + "_" + cnt, name: p.name, title: p.title || p.name, description: p.description || "", builtin: false, enabled: true, parameters: p.parameters || { type: "object", properties: {} }, code: p.code || "return 'ok';" }); cnt++; } });
+        lsSet(LS_PLUGINS, plugins); renderPlugins(); renderSidebar(); showToast("导入 " + cnt + " 个插件 🧩");
+      } catch (e) { showToast("JSON 解析失败"); }
+    }; r.readAsText(f); ev.target.value = "";
+  });
+
+  function renderDiaries() {
+    var filter = document.getElementById("diaryMoodFilter").value;
+    var box = document.getElementById("diaryList"); box.innerHTML = "";
+    var arr = diaries.filter(function (d) { return filter === "ALL" || d.mood === filter; });
+    if (!arr.length) { box.innerHTML = '<div class="glass-card" style="text-align:center;color:var(--muted);">还没有符合条件的日记哦 📔</div>'; return; }
+    arr.forEach(function (d) {
+      var paper = document.createElement("div"); paper.className = "diary-paper";
+      paper.innerHTML = '<div class="diary-meta"><span>' + String(d.date || "").replace(/</g, "&lt;") + ' · ' + String(d.weather || "☀️ 晴").replace(/</g, "&lt;") + ' · ' + String(d.mood || "🐱 开心").replace(/</g, "&lt;") + '</span><button class="ci-del">✕</button></div><div class="diary-title">' + String(d.title || "无题").replace(/</g, "&lt;") + '</div><div class="diary-body">' + String(d.content || "").replace(/</g, "&lt;") + '</div>';
+      paper.querySelector(".ci-del").onclick = function () { openConfirm("删除日记", "确定撕掉「" + (d.title || "这篇日记") + "」吗？", function () { diaries = diaries.filter(function (x) { return x.id !== d.id; }); lsSet(LS_DIARY, diaries); renderDiaries(); renderSidebar(); }); };
+      box.appendChild(paper);
+    });
+  }
+  document.getElementById("diaryMoodFilter").addEventListener("change", renderDiaries);
+  document.getElementById("newDiaryBtn").onclick = function () { document.getElementById("diaryTitleInp").value = ""; document.getElementById("diaryContentInp").value = ""; document.getElementById("diaryMask").classList.add("open"); };
+  document.getElementById("diaryCancelBtn").onclick = function () { document.getElementById("diaryMask").classList.remove("open"); };
+  document.getElementById("diarySaveBtn").onclick = function () {
+    var title = document.getElementById("diaryTitleInp").value.trim() || "今日小记";
+    var content = document.getElementById("diaryContentInp").value.trim();
+    if (!content) { showToast("写点内容再保存吧 🐱"); return; }
+    diaries.unshift({ id: "d_" + Date.now(), title: title, content: content, mood: document.getElementById("diaryMoodInp").value, weather: document.getElementById("diaryWeatherInp").value, date: new Date().toLocaleString("zh-CN", { hour12: false }) });
+    lsSet(LS_DIARY, diaries); document.getElementById("diaryMask").classList.remove("open"); renderDiaries(); renderSidebar(); showToast("已存入日记本 📔");
+  };
+
+  // ================= Settings & Navigation Wiring =================
+  function refreshAndroidPermStatus() {
+    var el = document.getElementById("androidPermStatus"); if (!el) return;
+    var nb = window.XingheNative;
+    if (!nb || !nb.isNative()) { el.textContent = "当前为网页模式；打包成 APK 安装后可在这里一键开启「文件读写」和「无障碍操控」。"; return; }
+    el.textContent = "文件权限：" + (nb.hasStoragePermission() ? "✅ 已开启" : "⚠️ 未开启") + " ｜ 无障碍操控：" + (nb.hasAccessibilityPermission() ? "✅ 已开启" : "⚠️ 未开启");
+  }
+  document.getElementById("reqStorageBtn").onclick = function () { if (window.XingheNative && window.XingheNative.isNative()) window.XingheNative.requestStoragePermission(); else showToast("请先安装 APK 后再授权 📱"); };
+  document.getElementById("reqA11yBtn").onclick = function () { if (window.XingheNative && window.XingheNative.isNative()) window.XingheNative.openAccessibilitySettings(); else showToast("请先安装 APK 后再开启无障碍 📱"); };
+
+  function loadSettingsForm() {
+    document.getElementById("cfgBaseUrl").value = cfg.baseUrl || "";
+    document.getElementById("cfgApiKey").value = cfg.apiKey || "";
+    document.getElementById("cfgModel").value = cfg.model || "";
+    document.getElementById("cfgAiName").value = cfg.aiName || "";
+    document.getElementById("cfgAiAvatar").value = cfg.aiAvatar || "";
+    document.getElementById("cfgUserName").value = cfg.userName || "";
+    document.getElementById("cfgUserAvatar").value = cfg.userAvatar || "";
+    document.getElementById("cfgPrompt").value = cfg.systemPrompt || "";
+    document.getElementById("cfgTtsMode").value = cfg.ttsMode || "browser";
+    document.getElementById("cfgTtsUrl").value = cfg.ttsUrl || "https://api.siliconflow.cn/v1/audio/speech";
+    document.getElementById("cfgTtsKey").value = cfg.ttsKey || "";
+    document.getElementById("cfgTtsModel").value = cfg.ttsModel || "FunAudioLLM/CosyVoice2-0.5B";
+    document.getElementById("cfgTtsVoice").value = cfg.ttsVoice || "FunAudioLLM/CosyVoice2-0.5B:alex";
+    document.getElementById("ttsApiFields").style.display = (cfg.ttsMode && cfg.ttsMode !== "browser") ? "block" : "none";
+    document.getElementById("earToggleBtn").classList.toggle("on", cfg.earEnabled !== false);
+    document.getElementById("earFields").style.display = (cfg.earEnabled !== false) ? "block" : "none";
+    document.getElementById("cfgEarMode").value = cfg.earMode || "smart";
+    document.getElementById("cfgEarModel").value = cfg.earModel || "";
+    document.getElementById("cfgEarUrl").value = cfg.earUrl || "";
+    document.getElementById("cfgEarKey").value = cfg.earKey || "";
+    document.getElementById("proactiveToggleBtn").classList.toggle("on", cfg.proactiveCall !== false);
+    document.getElementById("wakeToggleBtn").classList.toggle("on", !!cfg.wakeEnabled);
+    document.getElementById("wakeFields").style.display = cfg.wakeEnabled ? "block" : "none";
+    document.getElementById("cfgWakeMins").value = cfg.wakeMins || 30;
+    document.getElementById("cfgWakePrompt").value = cfg.wakePrompt || "用户一段时间没说话了，请以温柔亲切的语气主动关心一下他、提醒喝水休息或开启一个轻松小话题。";
+    document.getElementById("cfgVoiceRate").value = cfg.voiceRate || 1.0;
+    document.getElementById("cfgVoicePitch").value = cfg.voicePitch || 1.1;
+  }
+
+  function openSidebar() { document.getElementById("sidebar").classList.add("open"); document.getElementById("backdrop").classList.add("show"); }
+  function closeSidebar() { document.getElementById("sidebar").classList.remove("open"); document.getElementById("backdrop").classList.remove("show"); }
+  document.getElementById("menuBtn").onclick = openSidebar;
+  document.getElementById("backdrop").onclick = closeSidebar;
+  document.getElementById("newChatBtn").onclick = function () {
+    var c = { id: "c_" + Date.now(), title: "新对话", messages: [], persona: {} };
+    chats.unshift(c); activeChatId = c.id; lsSet(LS_CHATS, chats); switchTab("chat"); renderAll();
+  };
+  document.getElementById("openMemBtn").onclick = function () { switchTab("galaxy"); };
+  document.getElementById("topMemBtn").onclick = function () { switchTab("galaxy"); };
+  document.getElementById("quickGalaxyBtn").onclick = function () { switchTab("galaxy"); };
+  document.getElementById("openPluginsBtn").onclick = function () { switchTab("plugins"); };
+  document.getElementById("openDiaryBtn").onclick = function () { switchTab("diary"); };
+  document.getElementById("openThemeBtn").onclick = function () { switchTab("theme"); };
+  document.getElementById("quickThemeBtn").onclick = function () { switchTab("theme"); };
+  document.getElementById("openSetBtn").onclick = function () { switchTab("settings"); };
+  document.getElementById("topSetBtn").onclick = function () { switchTab("settings"); };
+
+  document.getElementById("chatPersonaBtn").onclick = function () {
+    var p = (getActiveChat().persona) || {};
+    document.getElementById("chatCfgModel").value = p.model || "";
+    document.getElementById("chatCfgName").value = p.aiName || "";
+    document.getElementById("chatCfgPrompt").value = p.systemPrompt || "";
+    document.getElementById("setMask").classList.add("open");
+  };
+  document.getElementById("closeSetBtn").onclick = function () { document.getElementById("setMask").classList.remove("open"); };
+  document.getElementById("saveChatCfgBtn").onclick = function () {
+    getActiveChat().persona = { model: document.getElementById("chatCfgModel").value.trim(), aiName: document.getElementById("chatCfgName").value.trim(), systemPrompt: document.getElementById("chatCfgPrompt").value.trim() };
+    lsSet(LS_CHATS, chats); document.getElementById("setMask").classList.remove("open"); renderAll(); showToast("本窗口人设已保存 🎭");
+  };
+
+  function setApiPreset(url, model) {
+    document.getElementById("cfgBaseUrl").value = url;
+    document.getElementById("cfgModel").value = model;
+    showToast("已切换预设：" + model);
+  }
+  document.getElementById("presetDsBtn").onclick = function () { setApiPreset("https://api.deepseek.com/v1", "deepseek-chat"); };
+  document.getElementById("presetGeminiBtn").onclick = function () { setApiPreset("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"); };
+  document.getElementById("presetOaiBtn").onclick = function () { setApiPreset("https://api.openai.com/v1", "gpt-4o-mini"); };
+  document.getElementById("presetKimiBtn").onclick = function () { setApiPreset("https://api.moonshot.cn/v1", "moonshot-v1-8k"); };
+  document.getElementById("presetQwenBtn").onclick = function () { setApiPreset("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"); };
+  document.getElementById("presetDoubaoBtn").onclick = function () { setApiPreset("https://ark.cn-beijing.volces.com/api/v3", "doubao-pro-32k"); };
+  document.getElementById("presetOrBtn").onclick = function () { setApiPreset("https://openrouter.ai/api/v1", "anthropic/claude-3.5-sonnet"); };
+  document.getElementById("fetchModelsBtn").onclick = async function () {
+    var base = document.getElementById("cfgBaseUrl").value.trim().replace(/\/+$/, "");
+    var key = document.getElementById("cfgApiKey").value.trim();
+    if (!base || !key) { showToast("请先填好接口地址和 API Key 再拉取哦 🐱"); return; }
+    showToast("正在拉取可用模型... 🔍");
+    try {
+      var r = await fetch(base + "/models", { headers: { "Authorization": "Bearer " + key } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var j = await r.json();
+      var list = (j && Array.isArray(j.data)) ? j.data.map(function (x) { return x.id; }).filter(Boolean).sort() : [];
+      if (!list.length) { showToast("接口没有返回模型列表"); return; }
+      var sel = document.getElementById("fetchedModelSel");
+      sel.innerHTML = '<option value="">-- 点此从拉取的 ' + list.length + ' 个模型中选择 --</option>' +
+        list.map(function (id) { return '<option value="' + id.replace(/"/g, "&quot;") + '">' + id.replace(/</g, "&lt;") + '</option>'; }).join("");
+      sel.style.display = "block";
+      showToast("成功拉取 " + list.length + " 个模型 ✨");
+    } catch (e) { showToast("拉取失败：" + e.message); }
+  };
+  document.getElementById("fetchedModelSel").addEventListener("change", function () {
+    if (this.value) { document.getElementById("cfgModel").value = this.value; showToast("已选模型：" + this.value); }
+  });
+  document.getElementById("cfgTtsMode").addEventListener("change", function () {
+    var v = this.value;
+    document.getElementById("ttsApiFields").style.display = (v !== "browser") ? "block" : "none";
+    if (v === "siliconflow") {
+      document.getElementById("cfgTtsUrl").value = "https://api.siliconflow.cn/v1/audio/speech";
+      document.getElementById("cfgTtsModel").value = "FunAudioLLM/CosyVoice2-0.5B";
+    } else if (v === "fish") {
+      document.getElementById("cfgTtsUrl").value = "https://api.fish.audio/v1/tts";
+      document.getElementById("cfgTtsModel").value = "speech-1.5";
+    } else if (v === "elevenlabs") {
+      document.getElementById("cfgTtsUrl").value = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}";
+      document.getElementById("cfgTtsModel").value = "eleven_multilingual_v2";
+    }
+  });
+  document.getElementById("earToggleBtn").onclick = function () {
+    cfg.earEnabled = !(cfg.earEnabled !== false);
+    this.classList.toggle("on", cfg.earEnabled);
+    document.getElementById("earFields").style.display = cfg.earEnabled ? "block" : "none";
+  };
+  document.getElementById("wakeToggleBtn").onclick = function () {
+    cfg.wakeEnabled = !cfg.wakeEnabled;
+    this.classList.toggle("on", cfg.wakeEnabled);
+    document.getElementById("wakeFields").style.display = cfg.wakeEnabled ? "block" : "none";
+  };
+  document.getElementById("proactiveToggleBtn").onclick = function () {
+    cfg.proactiveCall = !(cfg.proactiveCall !== false);
+    this.classList.toggle("on", cfg.proactiveCall);
+  };
+  document.getElementById("testTtsBtn").onclick = function () {
+    cfg.ttsMode = document.getElementById("cfgTtsMode").value;
+    cfg.ttsUrl = document.getElementById("cfgTtsUrl").value.trim();
+    cfg.ttsKey = document.getElementById("cfgTtsKey").value.trim();
+    cfg.ttsModel = document.getElementById("cfgTtsModel").value.trim();
+    cfg.ttsVoice = document.getElementById("cfgTtsVoice").value.trim();
+    cfg.voiceRate = Number(document.getElementById("cfgVoiceRate").value) || 1.0;
+    cfg.voicePitch = Number(document.getElementById("cfgVoicePitch").value) || 1.1;
+    playQingniaoVoice("哈喽呀，我是小鲸鱼，现在声音听起来怎么样喵？", null);
+  };
+  document.getElementById("saveSetBtn").onclick = function () {
+    cfg = {
+      baseUrl: document.getElementById("cfgBaseUrl").value.trim() || "https://api.deepseek.com/v1",
+      apiKey: document.getElementById("cfgApiKey").value.trim(),
+      model: document.getElementById("cfgModel").value.trim() || "deepseek-chat",
+      aiName: document.getElementById("cfgAiName").value.trim() || "小鲸鱼",
+      aiAvatar: document.getElementById("cfgAiAvatar").value.trim() || "🐋",
+      userName: document.getElementById("cfgUserName").value.trim() || "哈基米",
+      userAvatar: document.getElementById("cfgUserAvatar").value.trim() || "🐱",
+      ttsMode: document.getElementById("cfgTtsMode").value || "browser",
+      ttsUrl: document.getElementById("cfgTtsUrl").value.trim(),
+      ttsKey: document.getElementById("cfgTtsKey").value.trim(),
+      ttsModel: document.getElementById("cfgTtsModel").value.trim(),
+      ttsVoice: document.getElementById("cfgTtsVoice").value.trim(),
+      voiceRate: Number(document.getElementById("cfgVoiceRate").value) || 1.0,
+      voicePitch: Number(document.getElementById("cfgVoicePitch").value) || 1.1,
+      earEnabled: document.getElementById("earToggleBtn").classList.contains("on"),
+      earMode: document.getElementById("cfgEarMode").value || "smart",
+      earModel: document.getElementById("cfgEarModel").value.trim(),
+      earUrl: document.getElementById("cfgEarUrl").value.trim(),
+      earKey: document.getElementById("cfgEarKey").value.trim(),
+      proactiveCall: document.getElementById("proactiveToggleBtn").classList.contains("on"),
+      wakeEnabled: document.getElementById("wakeToggleBtn").classList.contains("on"),
+      wakeMins: Math.max(1, Number(document.getElementById("cfgWakeMins").value) || 30),
+      wakePrompt: document.getElementById("cfgWakePrompt").value.trim(),
+      systemPrompt: document.getElementById("cfgPrompt").value.trim()
+    };
+    lsSet(LS_CFG, cfg); applyAppearance(); renderAll(); showToast("设置已保存 ✨");
+  };
+
+  function renderMemList() {
+    var box = document.getElementById("memList"); box.innerHTML = "";
+    if (!memories.length) { box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">还没有记忆哦 🌌</div>'; return; }
+    memories.slice(0, 100).forEach(function (m) {
+      var card = document.createElement("div"); card.className = "mem-card";
+      card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b>✦ ' + String(m.title || "记忆").replace(/</g, "&lt;") + '</b><button class="ci-del">✕</button></div><div style="color:#5C4F7A;margin-top:4px;">' + String(m.content || "").slice(0, 140).replace(/</g, "&lt;") + '</div>';
+      card.querySelector(".ci-del").onclick = function () { memories = memories.filter(function (x) { return x.id !== m.id; }); lsSet(LS_MEMS, memories); renderMemList(); renderSidebar(); renderMessages(); renderGalaxyPills(); };
+      box.appendChild(card);
+    });
+  }
+  document.getElementById("openMemListBtn").onclick = function () { renderMemList(); document.getElementById("memMask").classList.add("open"); };
+  document.getElementById("closeMemBtn").onclick = function () { document.getElementById("memMask").classList.remove("open"); };
+  document.getElementById("addMemBtn").onclick = function () {
+    var inp = document.getElementById("newMemInput"), txt = (inp.value || "").trim(); if (!txt) return;
+    addStarRecord(txt.slice(0, 16), txt, "手动摘星", 0.95); inp.value = ""; renderMemList(); showToast("已摘成星星 ✨");
+  };
+  document.getElementById("clearMemBtn").onclick = function () {
+    openConfirm("清空记忆库", "确定清空当前星河里的所有星星吗？", function () { memories = []; links = []; lsSet(LS_MEMS, memories); lsSet(LS_LINKS, links); renderMemList(); renderSidebar(); renderMessages(); renderGalaxyPills(); });
+  };
+
+  document.getElementById("importMemFile").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || "{}"));
+        var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.memories) ? parsed.memories : []);
+        if (!arr.length) { showToast("没在这个 JSON 里找到 memories 哦 🐱"); return; }
+        var seen = {}; memories.forEach(function (m) { seen[m.id] = true; });
+        var added = 0;
+        arr.forEach(function (m, j) {
+          var id = String(m.uuid || m.id || ("imp_" + j + "_" + Date.now())); if (seen[id]) return; seen[id] = true;
+          var star = { id: id, title: String(m.title || ""), content: String(m.content || ""), folderPath: String(m.folderPath || "Operit 导入"), importance: Number(m.importance) || 0.65, x: m.x, y: m.y, color: m.color };
+          ensureStarCoords(star, memories.length + added); memories.push(star); added++;
+        });
+        if (parsed && Array.isArray(parsed.links)) { links = links.concat(parsed.links); lsSet(LS_LINKS, links); }
+        lsSet(LS_MEMS, memories); renderSidebar(); renderMessages(); renderGalaxyPills(); showToast("成功导入 " + added + " 颗 Operit 记忆星星 ✨");
+      } catch (e) { showToast("JSON 解析失败"); }
+    };
+    reader.readAsText(file); ev.target.value = "";
+  });
+
+  function exportAllBackup() {
+    var blob = new Blob([JSON.stringify({ cfg: cfg, appear: appear, chats: chats, memories: memories, links: links, plugins: plugins, diaries: diaries, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "xinghe_full_backup.json"; a.click(); showToast("已导出全量备份 📤");
+  }
+  document.getElementById("exportBtn").onclick = exportAllBackup;
+  document.getElementById("exportFullBtn").onclick = exportAllBackup;
+  document.getElementById("importFullFile").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(String(r.result || "{}"));
+        if (d.cfg) { cfg = d.cfg; lsSet(LS_CFG, cfg); }
+        if (d.appear) { appear = d.appear; lsSet(LS_APPEAR, appear); }
+        if (Array.isArray(d.chats) && d.chats.length) { chats = d.chats; activeChatId = chats[0].id; lsSet(LS_CHATS, chats); }
+        if (Array.isArray(d.memories)) { memories = d.memories; lsSet(LS_MEMS, memories); }
+        if (Array.isArray(d.links)) { links = d.links; lsSet(LS_LINKS, links); }
+        if (Array.isArray(d.plugins)) { plugins = d.plugins; lsSet(LS_PLUGINS, plugins); }
+        if (Array.isArray(d.diaries)) { diaries = d.diaries; lsSet(LS_DIARY, diaries); }
+        applyAppearance(); loadSettingsForm(); renderAll(); showToast("全量备份恢复成功 ✨");
+      } catch (e) { showToast("备份 JSON 解析失败"); }
+    }; r.readAsText(f); ev.target.value = "";
+  });
+
+  document.getElementById("confirmNo").onclick = function () { confirmCb = null; document.getElementById("confirmMask").classList.remove("open"); };
+  document.getElementById("confirmYes").onclick = function () { document.getElementById("confirmMask").classList.remove("open"); if (typeof confirmCb === "function") { var fn = confirmCb; confirmCb = null; fn(); } };
+
+  var msgInp = document.getElementById("msgInput");
+  msgInp.addEventListener("input", function () { this.style.height = "auto"; this.style.height = Math.min(120, this.scrollHeight) + "px"; });
+  msgInp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  document.getElementById("sendBtn").onclick = sendMessage;
+  function syncViewportHeight() {
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--app-h", vh + "px");
+    var msgs = document.getElementById("messages");
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewportHeight);
+  }
+  window.addEventListener("resize", syncViewportHeight);
+  msgInp.addEventListener("focus", function () { setTimeout(syncViewportHeight, 220); });
+  syncViewportHeight();
+  window.addEventListener("resize", function () { if (activeTab === "galaxy") resizeGalaxyCanvas(); });
+
+  function renderAll() { renderSidebar(); renderMessages(); }
+  applyAppearance(); loadSettingsForm(); refreshAndroidPermStatus(); renderAll();
+})();
+</script>
+</body>
+</html>
